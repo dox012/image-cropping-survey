@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRLCFA 精读 · 迭代式裁剪</title>
+<style>
+  :root{
+    --bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(183,148,246,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(183,148,246,.15);color:#b794f6;margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.3px}
+  header .sub{color:var(--muted);font-size:1.02rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}
+  p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}
+  .warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}
+  td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}
+  td strong{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .cmp .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .cmp h4{margin:0 0 8px;font-size:.95rem}
+  .cmp .a2{border-top:3px solid var(--pink)}
+  .cmp .me{border-top:3px solid var(--accent2)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">迭代式裁剪 · 论文精读 ② · 价值型 RL 演进</span>
+  <h1>DRLCFA</h1>
+  <p class="sub">Reinforcement learning cropping method based on comprehensive feature and aesthetics assessment</p>
+  <div class="meta-row">
+    <span class="chip">Zhang, Li, Li</span>
+    <span class="chip">北京邮电大学 (BUPT)</span>
+    <span class="chip">IET Image Processing 2022</span>
+    <span class="chip">DOI:10.1049/ipr2.12420</span>
+    <span class="chip">V-D D3QN</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<div class="warnbox" style="margin-top:22px">
+  <b>来源可靠性说明：</b> 该论文为开放获取（CC-BY），但本次调研环境对 Wiley/IET 全文、ResearchGate、各镜像均被网络策略硬性拦截，<b>无法下载 PDF 正文</b>。下文内容来自三方交叉核验：① DOAJ 逐字摘要；② 搜索引擎抓取的正文片段（多次独立检索一致）；③ Semantic Scholar 元数据与完整参考文献列表。<b>结果表的具体数值（IoU / 步数 / 时间等）锁在付费墙后，未能核实，本页一律不引用具体小数。</b>
+</div>
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>A2-RL 的「特征综合化 + 价值型 RL」改进版。</strong> 在迭代式 RL 裁剪框架上，把驱动决策的特征从「单一美学」升级为<b>深度特征 + 视觉显著性</b>的综合特征；强化学习算法从 A2-RL 的策略型 A3C 换成<b>价值型 V-D D3QN（Dueling Double DQN）</b>；动作步长从 5% 细化到 <b>2.5%</b>，并取消显式终止动作、改由「结果不再提升」自然停机。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机：A2-RL 还不够「综合」</h2>
+  <p>摘要明确指出，基于特定特征的传统方法需生成大量候选窗口，既耗时又只能产生有限宽高比；而逐步裁剪的迭代模式更贴近人类裁剪过程。相对 A2-RL / A3RL，本文的关键批评与改进点是：</p>
+  <ul class="clean">
+    <li><b>特征单一</b>：A2-RL 仅用 VFN 单一美学网络驱动，缺乏内容/显著性线索 → 本文融合<b>深度特征 + 显著性特征</b>（comprehensive feature）。</li>
+    <li><b>训练范式</b>：A2-RL 用策略梯度（A3C），Q 值估计与稳定性可改进 → 本文改用<b>价值型 Dueling Double DQN</b>。</li>
+    <li><b>更贴近人工裁剪</b>：逐步调整大小 → 位置 → 形状，直至满意。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法</h2>
+
+  <h3>整体流程（DRLCFA）</h3>
+  <p>先用<b>改进的 VGGNet</b> 提取基础深度特征 + <b>视觉显著性检测</b>提取显著性特征，融合为综合特征；以 <b>VFN</b> 做美学评估提供奖励；用 <b>V-D D3QN</b> 智能体在美学引导下逐步调整裁剪范围，直到结果不再提升即停止。全程无需生成大量候选窗口。</p>
+
+  <h3>强化学习三要素</h3>
+  <div class="card">
+    <p><b>状态 State</b>：整图综合特征（基础深度特征 + <b>显著性特征</b>）+ 当前裁剪窗观测。基础变体 DLRL 只用基础特征，DRLCFA 额外纳入显著性——这正是标题「comprehensive feature」的确切所指。</p>
+    <p><b>动作 Action — 13 个，分 3 类</b>（已核实）：缩放 ×5、位置平移 ×4、宽高比平移 ×4，分别调整裁剪框的<b>大小 / 位置 / 形状</b>，<b>每步调整幅度 2.5%</b>。<span style="color:var(--pink)">注意：相比 A2-RL 去掉了显式「终止动作」（14→13）。</span></p>
+    <p style="margin-bottom:0"><b>奖励 Reward</b>：由<b>美学评估驱动</b>——裁剪框美学评分（VFN 给出）提升给正奖励、下降给负奖励；显著性/综合特征主要进入<b>状态表示</b>，间接影响决策。<span style="color:var(--warn)">⚠ 确切奖励公式未能从原文核实，很可能沿用 A2-RL 式的「评分差」奖励。</span></p>
+  </div>
+
+  <h3>价值型网络（Dueling 双流）</h3>
+  <p>单个 Q 网络分两流：优势流 <code>FC-A: 4096→4096→512→13</code>（每个动作的 Advantage），价值流 <code>FC-V: 4096→4096→512→1</code>（状态 Value），最终 <code>Q = Advantage + Value</code>。<b>V-D D3QN</b> 用两个 dueling DQN、每步随机选一个更新参数、用另一个确定目标，以缓解 Q 值高估。</p>
+
+  <h3>迭代与终止</h3>
+  <p>智能体反复从 13 个动作中选择，依次微调裁剪框大小→位置→形状，每步 2.5%；<b>终止条件为「美学评分/奖励不再提升」</b>（配合最大步数），效率以「平均步数」衡量。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验</h2>
+  <p>在 <b>Flickr Cropping Dataset（FCD）</b> 上训练（约 1299 张训练图，batch=4），在 FCD 与 <b>CUHK Image Cropping Dataset</b> 上测试。评价指标共 5 个：精度三项（平均 IoU↑、α-recall↑、平均边界位移↓）+ 效率两项（平均步数↓、平均时间↓）。对比方法含 VFN(+SW)、<b>A2-RL、A3RL</b>。</p>
+  <div class="warnbox">
+    <b>结果数值未核实：</b> 论文自述「无需大量候选窗口、显著节省时间、在 FCD 与 CUHK 上主客观效果优于对比方法」，这一<b>定性结论</b>来自摘要与正文片段（高置信）；但 DRLCFA 的具体 IoU / α-recall / 步数 / 时间数值锁在 Wiley 全文中，本环境无法访问，<b>故不在此引用任何具体小数，也无法给出相对 A2-RL 的精确提升量</b>。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>相对 A2-RL 的演进（核心看点）</h2>
+  <div class="cmp">
+    <div class="col a2">
+      <h4 style="color:var(--pink)">A2-RL (CVPR 2018)</h4>
+      <ul class="clean" style="margin:0">
+        <li>特征：<b>单一</b>美学网络 (VFN)</li>
+        <li>算法：<b>策略型</b> A3C + LSTM</li>
+        <li>动作：<b>14</b> 个（含 1 个终止动作）</li>
+        <li>步长：<b>5%</b></li>
+        <li>终止：学习一个<b>显式终止动作</b></li>
+      </ul>
+    </div>
+    <div class="col me">
+      <h4 style="color:var(--accent2)">DRLCFA (IET 2022)</h4>
+      <ul class="clean" style="margin:0">
+        <li>特征：<b>综合</b>=深度+显著性</li>
+        <li>算法：<b>价值型</b> V-D D3QN</li>
+        <li>动作：<b>13</b> 个（无终止动作）</li>
+        <li>步长：<b>2.5%</b>（更细）</li>
+        <li>终止：<b>评分不再提升</b>则停</li>
+      </ul>
+    </div>
+  </div>
+  <p style="font-size:.88rem;color:var(--muted)">谱系定位：<b>VFN（滑窗）→ A2-RL（首个 RL 迭代裁剪）→ Fast A3RL（对抗优化）→ DRLCFA（本文）</b>。本文是迭代式 RL 裁剪在「特征综合化 + 价值型 RL + 动作粒度精化」三个方向上的一次工程化改进。</p>
+</section>
+
+<section>
+  <h2><span class="n">6</span>局限性</h2>
+  <ul class="clean">
+    <li><b>奖励仍以美学评分为主</b>，综合特征主要进状态而非奖励；上限受 VFN（AlexNet 级排序器）能力所限。</li>
+    <li><b>依赖手工启发式</b>：步长固定 2.5%、动作离散仅 13 个，粒度仍偏粗。</li>
+    <li><b>终止靠「评分不再提升」</b>，仍可能触发「接近原图即停」的保守行为（是否完全规避未能核实）。</li>
+    <li><b>单一输出、基准有限</b>：每图一个框，仅在 FCD/CUHK 评测，未见 GAICD/FLMS 等更广基准。</li>
+    <li><b>可复现性受限</b>：全文在付费墙后，奖励公式与结果数值难以独立核验。</li>
+  </ul>
+</section>
+
+<a class="back" href="iterative-survey.html">← 返回《迭代式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://ietresearch.onlinelibrary.wiley.com/doi/10.1049/ipr2.12420">IET 原文（DOI）</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结。受网络策略限制无法访问全文 PDF，方法细节来自摘要 + 正文片段 + Semantic Scholar 参考文献交叉核验；结果表具体数值未能核实，已据实标注，未作编造。</div></footer>
+</body>
+</html>

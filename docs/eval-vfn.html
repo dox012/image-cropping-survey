@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VFN 精读 · 评估式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(76,154,255,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(76,154,255,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1.02rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:12px 0;
+    font-family:ui-monospace,Menlo,monospace;font-size:.9rem;color:var(--txt);overflow-x:auto}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">评估式裁剪 · 论文精读 ① · 深度评估式开端</span>
+  <h1>VFN</h1>
+  <p class="sub">Learning to Compose with Professional Photographs on the Web（View Finding Network）</p>
+  <div class="meta-row">
+    <span class="chip">Chen, Klopp, Sun, Chien, Ma</span>
+    <span class="chip">UC Davis / 台大 / 清华(新竹)</span>
+    <span class="chip">ACM MM 2017</span>
+    <span class="chip">arXiv:1702.00503</span>
+    <span class="chip">成对排序</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>用网络上的专业照片「免标注」地学会给构图打分。</strong> 核心假设：<b>专业原图一定比它的任意裁剪更好看</b>——把原图与其裁剪配成排序对，无需人工标注即可自动得到约 29 万个美学偏好明确的训练对。训练出一个打分函数 Φ(·)，推理时滑窗枚举候选、逐一打分、取最高分。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>构图规则难以显式编程</b>：摄影风格千变万化，没有一套全局适用的手工规则。</li>
+    <li><b>美学标注难规模化</b>：基于 AVA/AADB 的方法主观偏差大、扩展代价高；而且「比较两张完全不同的图」本身就常含糊。</li>
+    <li><b>关键洞察</b>：摄影师取景是「在内容渐变的相似视图间反复比较、择优」——比较<b>相似视图</b>远比比较不同图片更明确。专业图=好构图正样本，其裁剪=坏构图负样本，天然成对。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（评估式）</h2>
+  <p>VFN 学习一个对「视图美学」打分的函数 Φ(·)，本身不回归裁剪框。</p>
+  <h3>网络结构（AlexNet 骨干）</h3>
+  <p>AlexNet 卷积层（ImageNet 预训练）+ 可选 <b>空间金字塔池化 SPP</b>（3×3/5×5/7×7）+ 两层全连接（fc1=1000 维、fc2=1 维输出分数）+ 无参排序层。输入 resize 到 227×227。训练后丢弃排序层，只留 Φ(·) 作打分器。</p>
+  <h3>成对排序学习（pairwise ranking）</h3>
+  <p>排序假设：<code>Φ(原图 I) &gt; Φ(其裁剪 C)</code>。用 hinge margin 损失（间隔 g=1）：</p>
+  <div class="formula">l(I, C) = max{ 0,  g + Φ(C) − Φ(I) },   g = 1</div>
+  <h3>训练数据自动生成（无需标注裁剪框）</h3>
+  <ul class="clean">
+    <li>只在「原图 vs 裁剪」之间构对（不在两个随机裁剪间构对，因其关系含糊）。</li>
+    <li>每图生成 8 个边角裁剪 + 6 个方形裁剪（尺度 s∈{0.5,0.6}），覆盖大区域、最小化重叠，再加随机扰动。</li>
+    <li>从 Flickr 爬 31,860 张专业图，清洗后留 21,045 张，取 17,000 训练 → 共 <b>294,630 个图像对</b>。</li>
+  </ul>
+  <h3>推理：滑窗 + 打分选最优</h3>
+  <ol class="steps">
+    <li>按尺度 [0.5…0.9] × 5×5 网格滑窗生成候选窗口。</li>
+    <li>用 Φ(·) 给每个候选打分。</li>
+    <li>取最高分窗口作为最终裁剪（也可生成美学热力图做视图推荐）。</li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验结果</h2>
+  <div class="warnbox">注：本论文评测集是 <b>FCDB + ICDB</b>（Yan et al. 2013），<b>并未使用 FLMS</b>（用户常见记忆误差）。指标：平均 IoU↑、边界位移↓、α-recall（α=0.75）。</div>
+  <h3>FCDB（348 张测试图，IoU↑ / Disp↓）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方法</th><th>IoU</th><th>Disp</th><th>α-recall</th></tr></thead>
+    <tbody>
+      <tr><td>eDN（显著性）</td><td>0.4929</td><td>0.1356</td><td>12.68</td></tr>
+      <tr><td>RankSVM+FCDB</td><td>0.602</td><td>0.1057</td><td>18.1</td></tr>
+      <tr><td><strong>VFN（无 SPP）</strong></td><td><strong>0.6842</strong></td><td><strong>0.0843</strong></td><td><strong>35.06</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.86rem;color:var(--muted)">ICDB（950 张，3 套专家标注）上 SPP-Max 版 VFN 三套 IoU 达 0.7847/0.7763/0.7602，超过此前最强 LearnChange（且 VFN 完全未见过 ICDB）。</p>
+  <p><b>关键发现</b>：改用纯 AVA 采样对训练后性能大跌（FCDB IoU 仅 0.544）——证明「同上下文内排序相似视图」才是 VFN 成功的关键。SPP 增益依数据而异：物体中心的 ICDB 加 SPP 更好，上下文丰富的 FCDB 不加 SPP 更好。</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>只覆盖稀疏视图对</b>：对美学关系含糊的相似视图（如两个随机裁剪）排序仍困难。</li>
+    <li><b>更密滑窗反而变差</b>：精细候选间相互混淆，需先做候选筛选。</li>
+    <li><b>成对建模的固有局限</b>：裁剪本质更接近 listwise 排序，催生了后续 LVRN、VEN/VPN。</li>
+    <li><b>效率</b>：需评估大量滑窗候选才能选出最优（约 0.5 FPS）。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在评估式路线上的地位</h2>
+  <div class="hl">
+    <p style="margin:0">VFN 是<strong>深度学习评估式裁剪的早期代表作</strong>：明确把自动裁剪表述为「对候选视图打分排序」的评估式范式，并首创「专业图正样本 + 自动裁剪负样本」的弱监督思想，免标注产出近 30 万训练对。它暴露的成对排序局限，直接催生了 LVRN、VEN/VPN、GAIC 等后续评估式方法。</p>
+  </div>
+</section>
+
+<a class="back" href="eval-survey.html">← 返回《评估式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://arxiv.org/abs/1702.00503">arXiv 原文</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐项核对自原文表 1–2。已更正：本文评测集为 FCDB+ICDB，非 FLMS。</div></footer>
+</body>
+</html>

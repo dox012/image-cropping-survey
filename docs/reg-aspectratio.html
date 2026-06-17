@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mars 精读 · 回归式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#b794f6;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#b794f6,#4c9aff);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(183,148,246,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(183,148,246,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(183,148,246,.1),rgba(76,154,255,.05));
+    border:1px solid rgba(183,148,246,.28);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">回归式/直接预测式 · 论文精读 ② · 条件化裁剪</span>
+  <h1>Mars</h1>
+  <p class="sub">Learning to Learn Cropping Models for Different Aspect Ratio Requirements</p>
+  <div class="meta-row">
+    <span class="chip">Li, Zhang, Huang（李德邦等）</span>
+    <span class="chip">中科院自动化所</span>
+    <span class="chip">CVPR 2020</span>
+    <span class="chip">元学习 / 超网络</span>
+    <span class="chip">条件：宽高比</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<div class="warnbox" style="margin-top:22px">
+  <b>范式澄清（重要）：</b> Mars 严格来说<b>不是回归四坐标 (x,y,w,h) 的「坐标回归式」</b>，也不是评估式。它的网络输出是一张 <b>逐像素预测热图（dense prediction / segmentation-style）</b>，用 BCE 监督；裁剪框由推理后处理（二值化 + 取中位数 + 按比例缩边）得到。但它属于「<b>不滑窗、不排序、一次前向直接给出裁剪区域</b>」的<b>直接预测式</b>大类——与回归式共享「直接、实时、无候选枚举」的精神，故归入本「回归式/直接预测式」路线，并在此明确其输出层差异。
+</div>
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>用「元学习/超网络」实现可指定宽高比的条件化裁剪：单一模型按目标宽高比动态生成自己的部分参数。</strong> 把「宽高比」这一实际生产中最常见的硬约束，从「为每个比例单独训练一个预测头」（Fast-AT）升级为「<b>单模型 + 连续条件 → 动态生成模型参数</b>」，可处理训练时未见过的任意宽高比。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>实际需求是「指定宽高比」</b>：同一张图要分别裁成 1:1 / 3:4 / 16:9 适配不同版面与设备，需覆盖连续宽高比范围。</li>
+    <li><b>两阶段滑窗+排序太慢</b>（VEN 0.2 FPS / VFN 0.5 FPS）；直接预测方法（A2RL/VPN）快但很少考虑宽高比。</li>
+    <li><b>Fast-AT 需为每个宽高比区间单独训练预测头</b>，比例被离散化、不灵活。→ 用元学习让单模型快速适配无穷多宽高比子任务。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（Mars）</h2>
+  <p>核心思路（公式化）：用 meta-learner ψ 把宽高比 α 映射成主模型的部分参数 <code>W = ψ(α)</code>，于是 <code>y(α) = F(x; ψ(α))</code>——主模型参数随宽高比而变，等效于「为每个比例生成一个新模型」。</p>
+  <h3>整体框架 = 主模型 + 两个 meta-learner</h3>
+  <ol class="steps">
+    <li>骨干 + 全局平均池化提取<b>与宽高比无关</b>的特征 f_ara。</li>
+    <li><b>ARS-FTM</b>（全连接，参数由 meta-learner 按 α 预测）把 f_ara 变换为<b>与宽高比相关</b>的 f_ars。</li>
+    <li>把 f_ars 复制叠加到最后一张特征图每个位置（融合全局+宽高比信息）。</li>
+    <li>级联反卷积上采样提升分辨率。</li>
+    <li><b>ARS-PWP</b>（1×1 卷积，参数同样由 meta-learner 按 α 预测）做逐像素预测，sigmoid 归一化 → 后处理出框。</li>
+  </ol>
+  <p><b>两个由宽高比决定参数的模块</b>：ARS-FTM（中间全局特征变换）与 ARS-PWP（末端逐像素预测）。消融显示 <b>ARS-FTM 比 ARS-PWP 更关键</b>——条件信息最好早期注入全局特征。</p>
+  <h3>宽高比如何作为连续条件输入（核心创新）</h3>
+  <ul class="clean">
+    <li>宽高比是标量，直接喂效果差。改用<b>可训练嵌入向量 + 线性插值</b>表示连续宽高比（512 维）。</li>
+    <li>范围 α∈[0.5, 2]；先取对数 log α 使 [0.5,1) 与 (1,2] 两区间对称均衡（如 3:4↔4:3），在对数空间均匀取 N=101 个锚点，任意 α 由相邻两锚点嵌入线性插值得到——支持训练未见的宽高比。</li>
+  </ul>
+  <p><b>损失与出框</b>：裁剪区内像素=1、区外=0，用 <b>BCE 逐像素损失</b>端到端训练（两个 meta-learner 无额外监督）。推理后处理：阈值 τ=0.4 二值化 → 取坐标中位数定中心与宽高 → 缩减一维满足目标宽高比。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验结果</h2>
+  <p>训练用 FAT 训练集（24,154 图 / 63,043 标注，α∈[0.5,2]）；在 HCDB / FCDB / FAT 三个数据集评测（用标注框的宽高比作目标）。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方法</th><th>骨干</th><th>HCDB IoU</th><th>FCDB IoU</th><th>FAT IoU</th><th>速度</th></tr></thead>
+    <tbody>
+      <tr><td>VEN</td><td>VGG16</td><td>0.852</td><td>0.734</td><td>0.702</td><td>0.2 FPS</td></tr>
+      <tr><td>VPN</td><td>VGG16</td><td>0.837</td><td>0.716</td><td>0.708</td><td>75 FPS</td></tr>
+      <tr><td>GAIC</td><td>VGG16</td><td>0.826</td><td>0.673</td><td>0.585</td><td>125 FPS</td></tr>
+      <tr><td>AdaConv</td><td>VGG19</td><td>—</td><td>—</td><td>0.770</td><td>12 FPS</td></tr>
+      <tr><td><strong>Mars</strong></td><td>VGG16</td><td>0.858</td><td><strong>0.736</strong></td><td>0.710</td><td>103 FPS</td></tr>
+      <tr><td><strong>Mars</strong></td><td>MobileNetV2</td><td class="win">0.868</td><td>0.735</td><td>0.710</td><td class="win">108 FPS</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>要点</b>：Mars 多数指标优于 SOTA，HCDB IoU 0.868（最佳）、FAT offset 47.7（最佳）；比最强竞争者 VEN <b>快约 540 倍</b>且更准。消融证明去掉元学习性能大跌（IoU 0.706→0.665）。</p>
+  <div class="warnbox"><b>诚实标注：</b> FAT 数据集上 <b>AdaConv 的 IoU 0.770 高于 Mars 的 0.710</b>——这是表中唯一超过 Mars 的方法，故论文表述为「优于多数」而非全部。</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>宽高比范围受限</b> α∈[0.5,2]，极端比例（21:9 横幅等）不覆盖。</li>
+    <li><b>依赖确定性后处理出框</b>：非端到端直接得框，靠阈值 τ=0.4 + 取中位数等启发式。</li>
+    <li><b>骨干增大不提升</b>（ResNet50 不优于 MobileNetV2），疑受训练数据规模限制。</li>
+    <li><b>条件单一</b>：仅宽高比一个标量，未涉及更复杂的构图/语义条件。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在回归式/直接预测式路线上的意义</h2>
+  <div class="hl">
+    <ul class="clean" style="margin:0">
+      <li><b>首个用「权重预测式元学习」实现条件化裁剪</b>：把宽高比硬约束从「每比例单训」升级为「单模型+连续条件→动态生成参数」，是条件化直接预测裁剪的范式样板。</li>
+      <li><b>超网络(hypernetwork)思想在裁剪中的落地</b>：只让少量关键层（ARS-FTM + ARS-PWP）条件可变即可让整网对条件敏感。</li>
+      <li><b>实时性印证直接式优势</b>：108 FPS、无候选枚举，比 VEN 快约 540 倍且精度反超多数评估式方法。</li>
+      <li>处在 A2RL/VPN（直接式但弱宽高比）→ Mars（条件化直接式、热图）→ CACNet（端到端构图回归）的演进链上。</li>
+    </ul>
+  </div>
+</section>
+
+<a class="back" href="reg-survey.html">← 返回《回归式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://openaccess.thecvf.com/content_CVPR_2020/papers/Li_Learning_to_Learn_Cropping_Models_for_Different_Aspect_Ratio_Requirements_CVPR_2020_paper.pdf">CVPR 原文 PDF</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐表核对自 CVPR 2020 全文。范式上为「条件化直接预测式（热图）+ 元学习」，非纯坐标回归；FAT 上 AdaConv IoU 高于 Mars，故为「优于多数」。</div></footer>
+</body>
+</html>

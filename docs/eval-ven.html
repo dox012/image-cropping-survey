@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VEN / VPN 精读 · 评估式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(76,154,255,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(76,154,255,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1.02rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:12px 0;
+    font-family:ui-monospace,Menlo,monospace;font-size:.9rem;color:var(--txt);overflow-x:auto}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .cmp .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .cmp h4{margin:0 0 8px;font-size:.98rem}.cmp .t{border-top:3px solid var(--accent2)}.cmp .s{border-top:3px solid var(--accent)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}.cmp{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">评估式裁剪 · 论文精读 ② · 可靠数据 + 高效提议</span>
+  <h1>VEN / VPN</h1>
+  <p class="sub">Good View Hunting: Learning Photo Composition from Dense View Pairs</p>
+  <div class="meta-row">
+    <span class="chip">Wei, Zhang, Shen, Lin, Mech, Hoai, Samaras</span>
+    <span class="chip">Stony Brook / Adobe Research</span>
+    <span class="chip">CVPR 2018</span>
+    <span class="chip">CPC 数据集</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>用「可靠的密集视图对」修复 VFN 的不可靠排序，再用知识蒸馏把慢评估器变成实时提议网络。</strong> 先构建百万级可靠排序对数据集 <b>CPC</b>，训练高精度但极慢的评估网络 <b>VEN</b>（教师）；再用 VEN 给 895 个 anchor 框打分作软标签，蒸馏出单次前向、<b>75+ FPS</b> 的提议网络 <b>VPN</b>（学生）。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机：VFN 的排序对不够可靠</h2>
+  <ul class="clean">
+    <li><b>缺乏可比较的密集标注</b>：现有数据集只标少量「好视图」，忽略视图选择的「比较本质」，缺难负样本。</li>
+    <li><b>VFN 的成对排序规模小、噪声大</b>：用同图随机视图比较，只能收集约 3 万对；「原图一定优于裁剪」的假设并不总成立。</li>
+    <li><b>评估式天生慢</b>：要枚举候选必须逐个滑窗打分。本文要同时解决「数据可靠性」与「推理效率」两个痛点。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（评估式）</h2>
+
+  <h3>CPC 数据集：两阶段标注 → 百万级可靠排序对</h3>
+  <ul class="clean">
+    <li>约 $3,000 预算，采集 <b>10,800 张图</b>（来自 AVA/COCO/AADB/Places，主体数量 0/1/2/3+ 均衡）。</li>
+    <li>每图按 4 种宽高比 × 多尺度生成 <b>24 个候选视图</b>，由 6 名标注者排序。</li>
+    <li><b>两阶段标注</b>：阶段一在同宽高比组内选 2–5 个好视图；阶段二从中选最好的 3 个，并混入质检项（前后矛盾则拒绝），降低认知负荷、保证质量。</li>
+    <li>剪除模糊对后得到 <b>&gt; 100 万</b>可靠比较视图对。</li>
+  </ul>
+
+  <div class="cmp">
+    <div class="col t">
+      <h4 style="color:var(--accent2)">VEN（教师 · 评估网络）</h4>
+      <ul class="clean" style="margin:0">
+        <li>输入一个视图，输出构图分数</li>
+        <li><b>VGG16</b> 主干 + 2 FC（1024/512）</li>
+        <li><b>Siamese 排序</b>训练，hinge 损失</li>
+        <li>精度高，但<b>滑窗推理 0.2 FPS</b>（极慢）</li>
+      </ul>
+    </div>
+    <div class="col s">
+      <h4 style="color:var(--accent)">VPN（学生 · 提议网络）</h4>
+      <ul class="clean" style="margin:0">
+        <li>输入整图，一次前向输出 N 个框分数</li>
+        <li>基于 <b>SSD</b>，<b>895 个</b>预定义 anchor 框</li>
+        <li>用 VEN 打分作软标签<b>蒸馏</b>训练</li>
+        <li>精度≈VEN，<b>快 ~150 倍（75+ FPS）</b></li>
+      </ul>
+    </div>
+  </div>
+  <p><b>为何不能照搬检测训练</b>：按 IoU 给 anchor 打正负标签在构图任务中失效（轻微平移就改变构图、标注非穷尽）。故提出 teacher→student 知识迁移：用 VEN 对 895 框逐个打分得到密集软标签 <code>y</code>，让 VPN 复现其排序，绕开标签分配难题。损失用本文提出的 <b>MPSE（均值成对平方误差）</b>：</p>
+  <div class="formula">l(y,q) = Σ_{i≠j} ((yᵢ−yⱼ) − (qᵢ−qⱼ))² / [n(n−1)/2]</div>
+  <p style="font-size:.85rem;color:var(--muted)">趣闻：用户研究中 VPN 甚至略优于其教师 VEN——作者推测因 VPN 以整图输入、学习时利用了全局信息。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验结果</h2>
+  <h3>图像裁剪（IoU↑ / Disp↓）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>数据集</th><th>指标</th><th>VEN</th><th>VPN</th><th>VFN</th></tr></thead>
+    <tbody>
+      <tr><td rowspan="2">FCDB</td><td>IoU</td><td class="win">0.7349</td><td>0.7109</td><td>0.6842</td></tr>
+      <tr><td>Disp</td><td class="win">0.072</td><td>0.073</td><td>0.084</td></tr>
+      <tr><td rowspan="2">FLMS</td><td>IoU</td><td class="win">0.8365</td><td>0.8352</td><td>—</td></tr>
+      <tr><td>Disp</td><td class="win">0.041</td><td>0.044</td><td>—</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>消融</b>：不蒸馏、直接按检测正负标签训练的 VPN-direct 明显变差（FCDB IoU 0.6429），反证知识迁移有效。CPC + ranking loss 训练的 VEN 误差最低，证明<b>标注密度与规模比模型/损失选择更关键</b>。</p>
+  <h3>速度</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>模型</th><th>类型</th><th>速度</th></tr></thead>
+    <tbody>
+      <tr><td>VEN</td><td>滑窗</td><td>0.2 FPS</td></tr>
+      <tr><td>Fast-AT</td><td>检测</td><td>10 FPS</td></tr>
+      <tr><td><strong>VPN</strong></td><td>提议</td><td class="win">75+ FPS</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warnbox">两点澄清：① 论文记 VEN 速度为 <b>0.2 FPS</b>（非常见转述的 0.3）。② 本文<b>未与 A2-RL 对比，也未用 CUHK 评测</b>——后续综述里的并列对比属横向二次比较，非本论文实验。</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>VEN 极慢</b>（0.2 FPS），实用性差，必须靠 VPN 蒸馏才能实时。</li>
+    <li><b>VPN 多视图建议高度重叠</b>：需用 0.6 IoU 阈值 NMS 才能强制多样性。</li>
+    <li><b>IoU 评测有缺陷</b>：存在 IoU 低但构图仍好的预测，单 GT+IoU 难衡量构图质量（呼应后续 GAIC 的批评）。</li>
+    <li>配对生成方式作者自承非最优；AMT 众包标注质量是潜在变量。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在评估式路线上的意义</h2>
+  <div class="hl">
+    <p style="margin:0">VEN/VPN 把评估式从「不可靠成对排序」推进到「<strong>可靠密集视图对 + 高效提议网络</strong>」：用两阶段众包+质检把可靠比较对推到百万级，并实证「密度与规模 > 模型/损失选择」；再用 teacher→student 蒸馏把慢评估器压成实时提议网络，绕开 anchor 标签分配难题。它是连接「早期成对排序（VFN）」与「现代密集评测裁剪（GAIC）」的承上启下节点。</p>
+  </div>
+</section>
+
+<a class="back" href="eval-survey.html">← 返回《评估式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Wei_Good_View_Hunting_CVPR_2018_paper.pdf">CVPR 原文 PDF</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐表核对自 CVPR 2018 open-access 全文。VEN 速度 0.2 FPS；本论文未对比 A2-RL、未用 CUHK。</div></footer>
+</body>
+</html>

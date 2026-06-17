@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美学引导回归网络 精读 · 回归式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#b794f6;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#b794f6,#4c9aff);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(183,148,246,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(183,148,246,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:1.9rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(183,148,246,.1),rgba(76,154,255,.05));
+    border:1px solid rgba(183,148,246,.28);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.4rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">回归式裁剪 · 论文精读 ① · 早期坐标回归</span>
+  <h1>美学引导深度回归网络</h1>
+  <p class="sub">Aesthetic guided deep regression network for image cropping</p>
+  <div class="meta-row">
+    <span class="chip">Peng Lu 等 · 北京邮电大学</span>
+    <span class="chip">Signal Processing: Image Communication 2019</span>
+    <span class="chip">Vol. 77</span>
+    <span class="chip">显著性 → 偏移回归</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<div class="warnbox" style="margin-top:22px">
+  <b>来源可靠性说明：</b> 该论文正文位于 ScienceDirect 付费墙后，本次调研环境<b>无法获取全文 PDF</b>。下文方法脉络主要依据：① 论文摘要/出版信息；② 同课题组同架构的<b>姊妹论文</b>（arXiv:1907.01432 端到端版 与 IEEE TMM 2021 扩展版）；③ 二手引用。<b>凡标注「[源自姊妹论文/未核实]」者均非本文确证内容；所有具体数值均未能确认归属本文，本页不作为本文确证数据引用。</b>
+</div>
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>用「显著性主体框 → 回归调整为美学最优框」替代「枚举候选 → 逐一打分」。</strong> 模仿摄影师工作流：先用 U-Net 检测显著主体得到初始框，再用一个回归网络<b>直接回归出美学构图更优的裁剪框</b>，从而避开评估式枚举海量候选、提升效率。是早期「裁剪即坐标回归」的代表之一。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>评估式又多又慢</b>：滑窗/候选框范式需对成百上千候选反复前向打分，计算量大。</li>
+    <li><b>纯显著性忽略美学</b>：保住主体≠构图好看。</li>
+    <li><b>核心观察</b>：图像中「感兴趣对象」与「构图」存在强依赖——先定主体，再围绕主体决定构图。于是用回归网络一步把显著框映射为美学最优框。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（回归式 · 两阶段）</h2>
+  <p>这是一个<b>显著性引导 + 坐标回归</b>的两阶段方法，确属回归式路线。</p>
+  <ol class="steps">
+    <li><b>显著性/注视点检测</b>：用 <b>U-Net</b> 提取显著图，得到包含感兴趣对象的初始矩形框。</li>
+    <li><b>美学区域回归</b>：一个带<b>空间金字塔池化 (SPP)</b> 的回归 CNN，在初始框基础上<b>回归出美学质量更高的最优裁剪框</b>（输出对框边界/坐标的偏移）。</li>
+  </ol>
+  <h3>「美学引导」如何体现</h3>
+  <p>美学不是推理时的独立打分器，而是<b>被蒸馏进回归网络权重</b>：回归网络从高美学评分照片中学习「主体应放在画面何处才构图优美」的专业构图先验。<span style="color:var(--warn)">[源自姊妹论文] 端到端版本用 AVA 高美学样本生成显著图与主体图（阈值 0.12）监督回归；本文是否完全相同未核实。</span></p>
+  <p><b>输出与损失</b>：输出是从初始显著框到目标框的<b>坐标/偏移回归值</b>（非候选打分）。<span style="color:var(--warn)">本文精确损失形式（L2/Smooth-L1/是否含 IoU 项及权重）未能核实，不编造公式。</span></p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>数据集与结果</h2>
+  <p>该课题组系列工作常用 CUHK-ICD、FLMS、FCDB 等裁剪基准，并用 AVA 高美学样本构造监督；评测指标为平均 IoU 与边界位移误差 BDE。</p>
+  <div class="warnbox">
+    <b>结果数值未核实：</b> 本文正文结果表未能获取。检索中出现的若干数字（如 CUHK 三摄影师 IoU≈0.827/0.816/0.805、FCDB σ=0.01 时 IoU≈0.672/BDE≈0.058、&lt;20ms/50fps、端到端版 600+ images/s）<b>均无法确认归属本文（多源自姊妹论文 arXiv:1907.01432 / TMM 2021）</b>，故本页不引用任何「本文确证」数值。精确数据请以 ScienceDirect 原文表格为准。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>回归输出单一、缺乏多样性</b>：只产生一个框，无法像评估式给出多候选，难建模「一图多解」的主观性。</li>
+    <li><b>强依赖第一阶段显著性</b>：主体定位偏差会级联误导回归。</li>
+    <li><b>显著框贴边问题</b>：[后续工作批评] 显著区靠近图像边界时处理不佳。</li>
+    <li><b>IoU/BDE 评测局限</b>：与人类主观美学相关性有限。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在回归式路线上的意义</h2>
+  <div class="hl">
+    <p style="margin:0">这是<strong>早期把裁剪从「枚举候选 + 美学打分」转向「直接回归裁剪框坐标」的代表性工作之一</strong>，用单次回归替代海量候选评分以提速。它确立了「显著性/主体先验 → 回归美学构图框」的路线，并由同组延续为端到端版（arXiv:1907.01432）与 TMM 2021 扩展版。在回归式谱系中处于「VFN 候选排序之后、纯端到端坐标回归与 CACNet 等之前」的承上启下位置。<br><span style="font-size:.88rem;color:var(--muted)">严格说它是「基于锚区域的偏移回归」，并非从像素一步直接回归四坐标的纯端到端单阶段回归。</span></p>
+  </div>
+</section>
+
+<a class="back" href="reg-survey.html">← 返回《回归式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://www.sciencedirect.com/science/article/abs/pii/S0923596518309329">ScienceDirect 原文</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结。正文受付费墙限制无法访问，方法脉络据摘要+姊妹论文+二手引用还原；所有具体数值未能核实归属本文，已据实标注，未作编造。</div></footer>
+</body>
+</html>

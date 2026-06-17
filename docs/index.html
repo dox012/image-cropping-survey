@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智能裁剪（Image Cropping）方向调研</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#161c24; --panel2:#1d2630; --line:#2a3542;
+    --txt:#e6edf3; --muted:#8b98a5; --accent:#4c9aff; --accent2:#5ee3a1;
+    --warn:#ffb454; --pink:#ff7eb6; --purple:#b794f6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    line-height:1.7;font-size:15px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+  header{
+    padding:64px 24px 48px;text-align:center;
+    background:radial-gradient(ellipse at top,rgba(76,154,255,.18),transparent 60%);
+    border-bottom:1px solid var(--line);
+  }
+  header h1{font-size:2.5rem;margin:0 0 12px;letter-spacing:-.5px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  header p{color:var(--muted);max-width:680px;margin:0 auto;font-size:1.05rem}
+  .meta-tags{margin-top:20px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .tag{background:var(--panel2);border:1px solid var(--line);color:var(--muted);
+    padding:4px 12px;border-radius:999px;font-size:.8rem}
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,20,25,.85);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px}
+  nav a{color:var(--muted);text-decoration:none;font-size:.85rem;padding:6px 12px;border-radius:8px;transition:.2s}
+  nav a:hover{color:var(--txt);background:var(--panel2)}
+  section{padding:56px 0 12px}
+  h2{font-size:1.7rem;margin:0 0 8px;display:flex;align-items:center;gap:12px}
+  h2 .num{font-size:.95rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-weight:600}
+  .lead{color:var(--muted);margin:0 0 28px;max-width:760px}
+  h3{font-size:1.15rem;margin:28px 0 10px;color:#fff}
+  p{margin:0 0 14px}
+  a.ref{color:var(--accent);text-decoration:none}
+  a.ref:hover{text-decoration:underline}
+
+  /* cards */
+  .grid{display:grid;gap:16px}
+  .grid.c2{grid-template-columns:repeat(2,1fr)}
+  .grid.c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+  .card h4{margin:0 0 8px;font-size:1.05rem}
+  .card p{color:var(--muted);font-size:.9rem;margin:0}
+  .pill{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:6px;font-weight:600;margin-bottom:10px}
+  .p-sal{background:rgba(255,180,84,.15);color:var(--warn)}
+  .p-aes{background:rgba(94,227,161,.15);color:var(--accent2)}
+  .p-comp{background:rgba(183,148,246,.15);color:var(--purple)}
+  .p-vlm{background:rgba(255,126,182,.15);color:var(--pink)}
+  .p-anchor{background:rgba(76,154,255,.15);color:var(--accent)}
+  .p-iter{background:rgba(255,126,182,.12);color:#ff9ec7}
+
+  /* timeline */
+  .tl{position:relative;margin:10px 0 0;padding-left:0}
+  .tl::before{content:"";position:absolute;left:120px;top:8px;bottom:8px;width:2px;
+    background:linear-gradient(var(--accent),var(--accent2));opacity:.4}
+  .ev{position:relative;display:grid;grid-template-columns:110px 1fr;gap:28px;margin-bottom:26px}
+  .ev .yr{text-align:right;font-weight:700;color:var(--accent);font-size:1.05rem;padding-top:2px}
+  .ev .yr small{display:block;color:var(--muted);font-weight:400;font-size:.72rem}
+  .ev .body{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;position:relative}
+  .ev .body::before{content:"";position:absolute;left:-35px;top:18px;width:12px;height:12px;border-radius:50%;
+    background:var(--bg);border:3px solid var(--accent)}
+  .ev .body h4{margin:0 0 4px;font-size:1rem}
+  .ev .body p{margin:0;color:var(--muted);font-size:.86rem}
+  .ev.era .body{background:linear-gradient(135deg,rgba(76,154,255,.12),rgba(94,227,161,.06));border-color:rgba(76,154,255,.3)}
+
+  /* table */
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:640px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);color:var(--txt);font-weight:600;position:sticky;top:0}
+  td{color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}
+  td strong{color:var(--txt)}
+  .bar{display:inline-block;height:8px;border-radius:4px;background:var(--grad);vertical-align:middle;margin-right:6px}
+  .num-cell{color:var(--txt);font-variant-numeric:tabular-nums;font-weight:600}
+
+  .callout{background:linear-gradient(135deg,rgba(94,227,161,.08),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.25);border-left:3px solid var(--accent2);
+    border-radius:10px;padding:16px 20px;margin:18px 0}
+  .callout strong{color:var(--accent2)}
+  ul.clean{list-style:none;padding:0;margin:0}
+  ul.clean li{padding:8px 0 8px 26px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"▸";position:absolute;left:4px;color:var(--accent)}
+  ul.clean li b{color:var(--txt)}
+
+  .trend{display:grid;grid-template-columns:48px 1fr;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .trend:last-child{border-bottom:none}
+  .trend .ic{font-size:1.6rem;text-align:center}
+  .trend h4{margin:0 0 4px}
+  .trend p{margin:0;color:var(--muted);font-size:.9rem}
+
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 24px 60px;color:var(--muted);font-size:.82rem}
+  footer h3{color:var(--txt);font-size:1rem}
+  footer ol{padding-left:20px;margin:8px 0}
+  footer li{margin-bottom:6px}
+  footer a{color:var(--accent);text-decoration:none}
+  .disc{font-size:.78rem;color:#5f6b78;margin-top:20px;font-style:italic}
+
+  @media(max-width:760px){
+    .grid.c2,.grid.c3{grid-template-columns:1fr}
+    header h1{font-size:1.8rem}
+    .tl::before{left:70px}
+    .ev{grid-template-columns:64px 1fr;gap:20px}
+    .ev .body::before{left:-27px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>智能裁剪 Image Cropping</h1>
+  <p>从显著性裁剪到美学评估，再到 Transformer 与视觉-语言大模型——自动图像裁剪方向的技术演进、方法对比与发展趋势调研。</p>
+  <div class="meta-tags">
+    <span class="tag">计算机视觉</span>
+    <span class="tag">图像美学</span>
+    <span class="tag">构图分析</span>
+    <span class="tag">2003 → 2025</span>
+    <span class="tag">调研整理 · 2026-06</span>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#intro">问题定义</a>
+  <a href="#cat">方法分类</a>
+  <a href="#timeline">发展时间线</a>
+  <a href="#compare">方法对比</a>
+  <a href="#data">数据与评测</a>
+  <a href="#trend">发展趋势</a>
+  <a href="#conclude">结论</a>
+</div></nav>
+
+<div class="wrap">
+
+<!-- 1 -->
+<section id="intro">
+  <h2><span class="num">1</span>问题定义与任务形态</h2>
+  <p class="lead">图像裁剪（Image Cropping）是图像编辑中的基础问题：在原图中寻找一个美学质量最高、保留核心内容、去除冗余区域的最佳子窗口。其本质难点在于<b>主观性</b>——美学“仁者见仁”，同一张图不同观察者会给出不同的最优构图。</p>
+
+  <div class="grid c3">
+    <div class="card">
+      <h4>🎯 自由裁剪 Free-form</h4>
+      <p>不限定约束，输出一个或多个美学最优视图。最经典、研究最多的设定。</p>
+    </div>
+    <div class="card">
+      <h4>📐 宽高比裁剪 Aspect-ratio</h4>
+      <p>给定目标宽高比（如 1:1、16:9），输出符合比例的最佳裁剪，贴近实际产品需求。</p>
+    </div>
+    <div class="card">
+      <h4>🧍 主体感知裁剪 Subject-aware</h4>
+      <p>给定主体掩码/框，在保证主体完整的前提下裁剪，常用于头像、商品图、UGC。</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>三种实现范式：</strong> ① <b>评估式（Evaluation-based）</b>——枚举候选框并逐一打分，全局性好但依赖候选生成；② <b>回归式（Regression-based）</b>——直接回归裁剪框坐标，速度快但多样性差；③ <b>迭代式 / 序列决策（Iterative）</b>——模型从整图出发，自我评估并一步步调整框的缩放、平移与宽高比，直到收益不再提升或触发终止（如 A2-RL 的强化学习、Cropper 的迭代精修）。近年趋势是将评估式与回归式<b>融合（Hybrid）</b>，并把迭代精修作为后处理叠加其上。
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="cat">
+  <h2><span class="num">2</span>方法分类与技术范式</h2>
+  <p class="lead">按“依据什么来裁”，学界通常分为三大经典流派；按“怎么实现”，又演化出锚框评估、坐标回归、强化学习、VLM 等技术路线。</p>
+
+  <div class="grid c2">
+    <div class="card">
+      <span class="pill p-sal">显著性 / 注意力</span>
+      <h4>Attention-based</h4>
+      <p>用视觉显著性模型或显著目标检测找到最“吸睛”的区域，按注意力得分排序候选。直观但忽略整体构图美学，易切到主体。这是深度学习之前最早的传统路线。</p>
+      <p style="margin-top:10px"><a class="ref" href="trad-survey.html">→ 深读：传统显著性/注意力裁剪综述（Suh / Santella / Fang）</a></p>
+    </div>
+    <div class="card">
+      <span class="pill p-aes">美学评估</span>
+      <h4>Aesthetics-based</h4>
+      <p>用美学质量分类器/打分器评估裁剪后的吸引力。从手工特征+构图规则，演进到 AVA/AADB 等数据驱动的深度美学模型。</p>
+    </div>
+    <div class="card">
+      <span class="pill p-comp">构图 / 描述</span>
+      <h4>Composition / Description-based</h4>
+      <p>显式建模三分法、对称、引导线等构图规则（如 CACNet 用 CAM），或用文本描述条件化裁剪，可解释性强。</p>
+    </div>
+    <div class="card">
+      <span class="pill p-vlm">视觉-语言大模型</span>
+      <h4>VLM-based</h4>
+      <p>借助 CLIP / 多模态大模型的上下文学习能力，无需为特定数据集重训即可泛化到新需求（如 ClipCrop、Cropper）。</p>
+    </div>
+  </div>
+
+  <h3>三种实现范式</h3>
+  <div class="grid c3">
+    <div class="card">
+      <span class="pill p-anchor">评估式</span>
+      <h4>Evaluation-based</h4>
+      <p>枚举大量候选框，逐一打分排序取最优。全局性好、上限高，但候选数量大、速度受限（VEN、GAIC）。</p>
+      <p style="margin-top:10px"><a class="ref" href="eval-survey.html">→ 深读：评估式裁剪路径综述（VFN / VEN·VPN / GAIC）</a></p>
+    </div>
+    <div class="card">
+      <span class="pill p-aes">回归式</span>
+      <h4>Regression-based</h4>
+      <p>一次前向直接回归裁剪框坐标/锚点偏移。速度极快，但输出单一、多样性弱（CACNet）。</p>
+      <p style="margin-top:10px"><a class="ref" href="reg-survey.html">→ 深读：回归式裁剪路径综述（回归网 / Mars / CACNet）</a></p>
+    </div>
+    <div class="card">
+      <span class="pill p-iter">迭代式 / 序列决策</span>
+      <h4>Iterative</h4>
+      <p>从整图出发，模型自我评估并逐步调整框的缩放、平移、宽高比，奖励不再提升即终止。类人摄影师“取景—微调”过程（A2-RL 强化学习、Cropper 迭代精修）。</p>
+      <p style="margin-top:10px"><a class="ref" href="iterative-survey.html">→ 深读：迭代式裁剪路径综述（A2-RL / DRLCFA / Cropper）</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="timeline">
+  <h2><span class="num">3</span>发展时间线</h2>
+  <p class="lead">从手工特征的显著性裁剪，到深度学习候选评估、强化学习、网格锚框、Transformer，再到 2024–2025 的视觉-语言大模型与多目标裁剪。</p>
+
+  <div class="tl">
+    <div class="ev era">
+      <div class="yr">2003<small>—2013</small></div>
+      <div class="body"><h4>传统时代：显著性 + 构图规则</h4>
+        <p>Suh、Santella、Stentiford 等基于视觉注意力/显著图寻找重要区域；结合三分法等手工构图规则。依赖人工特征，泛化差。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2012</div>
+      <div class="body"><h4>AVA / AADB 美学数据集</h4>
+        <p>大规模图像美学数据集出现，使“数据驱动的美学评估”成为可能，为后续裁剪打下基础（但只有图像级标注）。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2017</div>
+      <div class="body"><h4>VFN — View Finding Network（Chen et al.）</h4>
+        <p>深度学习裁剪开端之一。用 Flickr 专业照片以<b>成对排序（pair-wise ranking）</b>训练，假设原图优于其裁剪。排序对不够可靠是其短板。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2018</div>
+      <div class="body"><h4>A2-RL & VEN/VPN</h4>
+        <p><b>A2-RL</b>（Li et al.）把裁剪建模为序列决策，弱监督强化学习迭代调整裁剪窗口。<b>VEN/VPN</b>（Wei et al.）用 100 万+ 可靠排序对训练评估网络 VEN，并蒸馏出基于 SSD、含 895 个预设框的高效 VPN。</p></div>
+    </div>
+    <div class="ev era">
+      <div class="yr">2019</div>
+      <div class="body"><h4>GAIC — 网格锚框裁剪（Zeng et al., CVPR/TPAMI）</h4>
+        <p>里程碑。提出<b>网格锚框</b>表示，候选数比 VPN 减少 10 倍；发布密集标注数据集 GAICD（每图 24–90 个带分裁剪）。GAICv2 兼顾最高精度与最快速度（>200 FPS）。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2020</div>
+      <div class="body"><h4>ASM-Net & 宽高比元学习</h4>
+        <p><b>ASM-Net</b>（Tu et al., AAAI）用全卷积网络生成“构图+显著性感知”的美学得分图，候选间共享。CVPR'20 提出面向不同宽高比需求的“学会裁剪”元学习方法。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2021</div>
+      <div class="body"><h4>CACNet & TransView</h4>
+        <p><b>CACNet</b>（Hong et al.）锚点回归分支 + 基于 CAM 的可解释构图分支（KUPCP 训练）。<b>TransView</b> 首次用 Transformer 建模裁剪边界内外视觉元素的吸引/排斥关系。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2022</div>
+      <div class="body"><h4>ClipCrop / Re-Compose</h4>
+        <p><b>ClipCrop</b> 用视觉-语言模型实现条件化（文本可控）裁剪；WACV'22 提出从“多维度”而非单一分数评估裁剪。VLM 路线开端。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2023</div>
+      <div class="body"><h4>主体感知 · Outpainting 学习</h4>
+        <p>“Learning Subject-Aware Cropping by Outpainting”：用扩散外绘从专业照片反向构造训练数据，模型设计借鉴 CACNet 三分支结构。</p></div>
+    </div>
+    <div class="ev">
+      <div class="yr">2024</div>
+      <div class="body"><h4>Cropper（VLM 上下文学习）& 空间-语义协同</h4>
+        <p><b>Cropper</b>（Google, arXiv 8月）用 CLIP 检索上下文样例 + VLM 上下文学习 + 迭代精修，统一三类裁剪任务，无需重训。面向 UGC 的空间-语义协同裁剪同期出现。</p></div>
+    </div>
+    <div class="ev era">
+      <div class="yr">2025</div>
+      <div class="body"><h4>Cropper@CVPR · AesCrop(VMamba) · Carousel</h4>
+        <p>Cropper 被 CVPR 2025 收录，在多个基准超过 SOTA，并超越 GPT-4o/Gemini 1.5 Pro 零样本裁剪。<b>AesCrop</b>（ICCV'25 W）引入 VMamba 编码器 + 构图注意力偏置。<b>Carousel</b> 推出多目标、高分辨率裁剪数据集。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="compare">
+  <h2><span class="num">4</span>方法对比</h2>
+  <p class="lead">在 GAICD 测试集上的代表性定量对比（Acc-5 / Acc-10 为返回最佳裁剪的命中率，越高越好；FPS 越高越快）。可见精度与效率随技术路线明显跃升。</p>
+
+  <div class="tbl-wrap">
+  <table>
+    <thead>
+      <tr><th>方法</th><th>年份</th><th>技术路线</th><th>Acc-5 ↑</th><th>Acc-10 ↑</th><th>速度(FPS)</th><th>特点</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>A2-RL</strong></td><td>2018</td><td><span class="pill p-aes">强化学习</span></td>
+        <td class="num-cell"><span class="bar" style="width:23px"></span>23.0</td>
+        <td class="num-cell">38.5</td><td>2.6</td>
+        <td>序列决策；常直接返回原图</td>
+      </tr>
+      <tr>
+        <td><strong>VFN</strong></td><td>2017</td><td><span class="pill p-aes">成对排序</span></td>
+        <td class="num-cell"><span class="bar" style="width:27px"></span>27.0</td>
+        <td class="num-cell">39.0</td><td>—</td>
+        <td>排序对不可靠；易切重要内容</td>
+      </tr>
+      <tr>
+        <td><strong>VPN</strong></td><td>2018</td><td><span class="pill p-anchor">锚框评估</span></td>
+        <td class="num-cell"><span class="bar" style="width:40px"></span>40.0</td>
+        <td class="num-cell">49.5</td><td>96.2</td>
+        <td>SSD/895框；由 VEN 蒸馏，快</td>
+      </tr>
+      <tr>
+        <td><strong>VEN</strong></td><td>2018</td><td><span class="pill p-aes">评估排序</span></td>
+        <td class="num-cell"><span class="bar" style="width:40.5px"></span>40.5</td>
+        <td class="num-cell">54.0</td><td>0.2</td>
+        <td>百万级可靠排序对；偏好近景</td>
+      </tr>
+      <tr>
+        <td><strong>ASM-Net</strong></td><td>2020</td><td><span class="pill p-comp">得分图</span></td>
+        <td class="num-cell"><span class="bar" style="width:54.3px"></span>54.3</td>
+        <td class="num-cell">71.5</td><td>—</td>
+        <td>构图+显著性感知美学得分图</td>
+      </tr>
+      <tr>
+        <td><strong>GAIC(v2)</strong></td><td>2019</td><td><span class="pill p-anchor">网格锚框</span></td>
+        <td class="num-cell"><span class="bar" style="width:62.5px"></span>62.5</td>
+        <td class="num-cell">78.5</td><td>200</td>
+        <td>经典最强基线；又快又准，尽量保内容</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <strong>定性观察：</strong> VFN 常切掉重要内容；A2-RL 很多时候只是返回原图；VEN 与 GAIC 都能稳定输出赏心悦目的裁剪，区别在于 <b>VEN 偏好近景特写</b>，而 <b>GAIC 倾向尽量保留有用内容</b>。CACNet / TransView 等后续方法在不同基准上已超过 GAIC，VLM 方法（Cropper）则进一步刷新多个基准。
+  </div>
+
+  <h3>不同范式的取舍</h3>
+  <ul class="clean">
+    <li><b>显著性方法</b>：直观、无需美学标注，但只看“哪里重要”，不懂整体构图，易破坏主体完整性。</li>
+    <li><b>美学评估方法</b>：质量高，但依赖大规模细粒度标注，且枚举候选打分速度慢（如 VEN 仅 0.2 FPS）。</li>
+    <li><b>锚框/回归方法</b>：GAIC 用网格锚框把候选压缩 10 倍，速度精度兼得；回归式（CACNet）快但输出多样性弱。</li>
+    <li><b>迭代/序列决策方法</b>：A2-RL 用强化学习从整图迭代调整窗口，几步至十几步即收敛，候选远少于滑窗法、可输出近任意尺寸；但奖励/状态设计复杂，早期常因终止过早而近似返回原图。该思想在 VLM 时代以“迭代精修”形式复活（Cropper）。</li>
+    <li><b>Transformer / 构图方法</b>：建模长程视觉关系与显式构图，可解释性与上限更高。</li>
+    <li><b>VLM 方法</b>：零/少样本泛化、文本可控、统一多任务；但通用大模型直接零样本（GPT-4o/Gemini）裁剪效果仍欠佳，需检索+精修。</li>
+  </ul>
+</section>
+
+<!-- 5 -->
+<section id="data">
+  <h2><span class="num">5</span>数据集与评测指标</h2>
+  <div class="grid c2">
+    <div class="card">
+      <h4>关键数据集</h4>
+      <ul class="clean">
+        <li><b>AVA / AADB</b>：图像级美学评分，奠基性但非裁剪专用。</li>
+        <li><b>FCDB</b>（Flickr Cropping DB）：VFN 所用，每图少量裁剪。</li>
+        <li><b>CPC</b>（Comparative Photo Composition）：VEN 的百万级排序对。</li>
+        <li><b>GAICD</b>：密集标注，每图 24–90 个带分裁剪，主流基准。</li>
+        <li><b>KUPCP</b>：构图类别分类（CACNet 构图分支）。</li>
+        <li><b>SACD</b>：主体感知裁剪基准（Cropper 使用）。</li>
+        <li><b>Carousel</b>（2025）：多目标、高分辨率裁剪。</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>评测指标</h4>
+      <ul class="clean">
+        <li><b>Acc-K（K=5/10）</b>：返回的最佳裁剪命中前 K 优的比例。</li>
+        <li><b>IoU</b>：预测框与真值框的交并比。</li>
+        <li><b>BDE</b>：边界位移误差，越低越好。</li>
+        <li><b>SRCC / PCC</b>：候选排序与人工排序的相关性，衡量打分质量。</li>
+        <li><b>FPS / 参数量</b>：推理效率，实用部署关键。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="trend">
+  <h2><span class="num">6</span>发展趋势</h2>
+  <div class="trend">
+    <div class="ic">🧠</div>
+    <div><h4>从专用模型走向基础模型</h4>
+      <p>由“在特定数据集上训练”转向利用 CLIP / 多模态大模型的上下文学习，免重训泛化到新需求、新宽高比、新主体。</p></div>
+  </div>
+  <div class="trend">
+    <div class="ic">🔀</div>
+    <div><h4>评估式与回归式的融合</h4>
+      <p>评估式缺全局性、回归式缺多样性，新方法（混合架构）兼取两者，平衡多样性与全局最优。</p></div>
+  </div>
+  <div class="trend">
+    <div class="ic">🗣️</div>
+    <div><h4>可控、可解释裁剪</h4>
+      <p>文本条件化（ClipCrop）、显式构图建模（CACNet 的 CAM、TransView 的吸引/排斥可视化），让裁剪决策更可控、可解释。</p></div>
+  </div>
+  <div class="trend">
+    <div class="ic">🎯</div>
+    <div><h4>任务多样化与场景化</h4>
+      <p>从自由裁剪扩展到主体感知、多目标、高分辨率、UGC 等真实场景；用扩散外绘等手段反向构造高质量训练数据。</p></div>
+  </div>
+  <div class="trend">
+    <div class="ic">🏗️</div>
+    <div><h4>新骨干网络持续引入</h4>
+      <p>CNN → Transformer（TransView）→ 状态空间模型 VMamba（AesCrop 2025），骨干演进持续抬高性能上限。</p></div>
+  </div>
+  <div class="trend">
+    <div class="ic">📊</div>
+    <div><h4>更密集、更可靠的标注</h4>
+      <p>从原图/裁剪二元排序，到百万级排序对（CPC），再到每图数十个密集打分（GAICD），标注质量是性能跃升的关键驱动。</p></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="conclude">
+  <h2><span class="num">7</span>结论</h2>
+  <div class="callout">
+    <p style="margin:0 0 10px"><strong>一句话总结：</strong> 智能裁剪沿着 <b>「显著性 → 美学评估 → 网格锚框 → Transformer/构图 → 视觉-语言大模型」</b> 的主线演进，核心驱动力是<b>更可靠的细粒度标注</b>与<b>更强的骨干/范式</b>。</p>
+  </div>
+  <ul class="clean">
+    <li><b>经典最强基线是 GAIC(v2)</b>：网格锚框在精度与速度上长期领先，是后续方法的标准对比对象。</li>
+    <li><b>当前 SOTA 趋势是 VLM</b>：Cropper（CVPR 2025）以检索 + 上下文学习 + 迭代精修统一多任务并刷新基准；但通用大模型直接零样本裁剪仍不可靠，需任务适配。</li>
+    <li><b>主观性仍是根本挑战</b>：美学因人而异，单一“最优框”假设受限，多维度评估、可控/可解释裁剪是必然方向。</li>
+    <li><b>落地关注效率与场景</b>：实际产品（头像、商品、UGC、多端适配）更看重宽高比/主体约束、推理速度与鲁棒性，而非纯粹美学分数。</li>
+    <li><b>未来值得关注</b>：扩散模型协同（外绘/重构图）、多目标与高分辨率裁剪、与图像生成/编辑的端到端融合。</li>
+  </ul>
+</section>
+
+</div>
+
+<footer>
+<div class="wrap">
+  <h3>主要参考文献与来源</h3>
+  <ol>
+    <li>Zeng et al. <a href="https://openaccess.thecvf.com/content_CVPR_2019/papers/Zeng_Reliable_and_Efficient_Image_Cropping_A_Grid_Anchor_Based_Approach_CVPR_2019_paper.pdf">Reliable and Efficient Image Cropping: A Grid Anchor Based Approach</a> (GAIC), CVPR 2019 / TPAMI.</li>
+    <li>Tu et al. <a href="https://arxiv.org/pdf/1911.10492">Image Cropping with Composition and Saliency Aware Aesthetic Score Map</a> (ASM-Net), AAAI 2020.</li>
+    <li>Li et al. <a href="https://www.researchgate.net/publication/329740175_A2-RL_Aesthetics_Aware_Reinforcement_Learning_for_Image_Cropping">A2-RL: Aesthetics Aware Reinforcement Learning for Image Cropping</a>, CVPR 2018.</li>
+    <li>Lee et al. <a href="https://arxiv.org/abs/2408.07790">Cropper: Vision-Language Model for Image Cropping through In-Context Learning</a>, CVPR 2025 (arXiv 2024).</li>
+    <li><a href="https://arxiv.org/pdf/2211.11492">ClipCrop: Conditioned Cropping Driven by Vision-Language Model</a>, 2022.</li>
+    <li><a href="https://arxiv.org/html/2312.12080v2">Learning Subject-Aware Cropping by Outpainting Professional Photos</a>, 2023.</li>
+    <li><a href="https://openaccess.thecvf.com/content/ICCV2025W/MIPI/papers/Wong_AesCrop_Aesthetic-driven_Cropping_Guided_by_Composition_ICCVW_2025_paper.pdf">AesCrop: Aesthetic-driven Cropping Guided by Composition</a> (VMamba), ICCV 2025 Workshop.</li>
+    <li><a href="https://arxiv.org/pdf/2511.04680">Carousel: A High-Resolution Dataset for Multi-Target Automatic Image Cropping</a>, 2025.</li>
+    <li><a href="https://arxiv.org/pdf/2401.08086">Spatial-Semantic Collaborative Cropping for User Generated Content</a>, 2024.</li>
+    <li><a href="https://dl.acm.org/doi/10.1145/3716820">Deep Learning Based Image Aesthetic Quality Assessment — A Review</a>, ACM Computing Surveys.</li>
+  </ol>
+  <p class="disc">说明：本页为方向性调研整理，定量数值（Acc-5/Acc-10/FPS）引自上述论文及综述在 GAICD 测试集上的报告，不同论文实现/划分可能略有差异，仅供趋势性参考。部分方法年份以首次公开（会议/arXiv）为准。</p>
+</div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cropper 精读 · 迭代式裁剪</title>
+<style>
+  :root{
+    --bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(94,227,161,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(94,227,161,.15);color:var(--accent2);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px;letter-spacing:-.3px}
+  header .sub{color:var(--muted);font-size:1.02rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}
+  p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}
+  ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}
+  td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}
+  td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .pipe{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:16px 0}
+  .pipe .box{flex:1;min-width:130px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px;text-align:center;position:relative}
+  .pipe .box b{color:var(--accent2);font-size:.9rem}
+  .pipe .box p{font-size:.78rem;color:var(--muted);margin:4px 0 0}
+  .pipe .arr{display:flex;align-items:center;color:var(--accent);font-size:1.3rem;padding:0 6px}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  .tag3{display:inline-block;font-size:.72rem;padding:2px 9px;border-radius:6px;margin-right:6px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">迭代式裁剪 · 论文精读 ③ · VLM 时代的迭代精修</span>
+  <h1>Cropper</h1>
+  <p class="sub">Vision-Language Model for Image Cropping through In-Context Learning</p>
+  <div class="meta-row">
+    <span class="chip">Lee, Jiang, Xu, Li 等 13 人</span>
+    <span class="chip">Google DeepMind / Research</span>
+    <span class="chip">CVPR 2025</span>
+    <span class="chip">arXiv:2408.07790</span>
+    <span class="chip">零训练 (training-free)</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>把「迭代精修」从强化学习时代带入 VLM 时代。</strong> 不再训练任何裁剪网络：用 <b>CLIP 检索</b>语义相似的示例作上下文（in-context learning），喂给冻结的 <b>Gemini 1.5 Pro / GPT-4o</b> 生成候选裁剪框；再用打分器的分数作为<b>自然语言反馈</b>送回 VLM 迭代生成更优候选。统一覆盖 free-form / subject-aware / aspect-ratio 三类任务，零训练即超越大量有监督 SOTA。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>传统方法泛化差</b>：都在特定数据集的「图—真值框」上训练专用网络，面对新需求/新分布需重新设计与重训。</li>
+    <li><b>特殊任务各练一套</b>：subject-aware（需主体掩码）、aspect-ratio-aware（需目标比例）各需单独网络，无统一框架。</li>
+    <li><b>VLM 的上下文学习机会</b>：大型 VLM 无需更新参数即可由少量示例推理；用户无法微调黑盒 VLM，ICL 正好绕开这一限制。这是<b>首次</b>将 VLM 的 ICL 用于图像裁剪。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法</h2>
+  <h3>整体 Pipeline = 检索 + 迭代精修</h3>
+  <div class="pipe">
+    <div class="box"><b>输入图</b><p>(可带主体掩码 / 目标比例)</p></div>
+    <div class="arr">→</div>
+    <div class="box"><b>CLIP 检索</b><p>top-S 相似示例 + 其真值裁剪</p></div>
+    <div class="arr">→</div>
+    <div class="box"><b>VLM 生成</b><p>R 个候选裁剪框坐标</p></div>
+    <div class="arr">→</div>
+    <div class="box"><b>打分器反馈</b><p>VILA美学+面积/CLIP</p></div>
+    <div class="arr">↺</div>
+    <div class="box"><b>迭代 ×L</b><p>据分数再生成</p></div>
+  </div>
+
+  <h3>① 视觉 Prompt 检索（CLIP）</h3>
+  <p>直觉「相似的图应被相似地裁剪」。用 <b>CLIP（ViT-B/32）图像 embedding 余弦相似度</b>选 top-S 相似图，再按任务定制的度量从每张图取最相关的真值裁剪作为示例标签：free-form 用 <b>MOS</b> 分取最高；subject-aware 用主体掩码中心的负 L2 距离；aspect-ratio 用与目标比例的接近度。<br><span style="font-size:.85rem;color:var(--muted)">消融（GAICD）：零样本 Gemini 1.5 Pro 仅 IoU 0.509 → +随机检索 0.740 → <b style="color:var(--accent2)">+CLIP 检索 0.748</b>。</span></p>
+
+  <h3>② 迭代精修策略（本路线核心）</h3>
+  <p>动机：无显式监督下，VLM 初始候选缺乏多样性、有时荒谬（太大/太小）。受 ICLR 2024「LLMs as Optimizers」启发——让冻结模型通过吸收反馈来优化输出：</p>
+  <ol class="steps">
+    <li>初始 prompt：VLM 基于 S 个示例生成 <b>R=6</b> 个候选裁剪框。</li>
+    <li>打分：每个候选裁剪出的图块送打分器（free-form 用 <b>VILA 美学分 + 面积</b>）得分。</li>
+    <li>精修 prompt：把「候选图 + 坐标 + 分数」<b>累积</b>进 prompt，提示「Propose similar crop that has high score」，让 VLM 生成新候选。</li>
+    <li>重复 <b>L 次</b>，输出最终裁剪。</li>
+  </ol>
+  <div class="card" style="margin-top:6px">
+    <p style="margin:0 0 8px"><b>迭代轮数为经验固定值，非动态收敛阈值：</b></p>
+    <ul class="clean" style="margin:0">
+      <li>free-form / aspect-ratio：<b>L=2</b>（GAICD 验证集上约 2 轮达峰）。</li>
+      <li>subject-aware：<b>30 个示例、迭代 10 次</b>。</li>
+      <li>最终输出选择：free-form / subject 取<b>最后一轮</b>更好；aspect-ratio 取<b>所有迭代中最高分</b>更好。</li>
+      <li>温度 0.05；补充材料 Fig.9 展示裁剪框逐轮向真值「渐进收敛」。</li>
+    </ul>
+  </div>
+
+  <h3>打分器与基座</h3>
+  <p><b>打分器</b>：美学用 <b>VILA-R</b>（AVA 训练）；内容保持用裁剪图与原图的 CLIP 余弦相似度；面积 scorer ∈[0,1]。默认 free-form/subject 用「VILA+面积」，aspect-ratio 单用 CLIP 最好。<br><b>基座 VLM</b>：主力 <b>Gemini 1.5 Pro</b> 与 <b>GPT-4o</b>（需支持多图视觉 prompting），另测 Gemini-1.5-flash 与开源 Mantis-8B。</p>
+  <p><span class="tag3">free-form</span><span class="tag3">subject-aware</span><span class="tag3">aspect-ratio-aware</span>三类任务用同一框架，仅检索度量/打分器组合/超参略有差异。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验结果</h2>
+  <h3>Free-form @ GAICD（对比有监督方法）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方法</th><th>Acc₁/₅</th><th>Acc̄₅</th><th>SRCC̄</th></tr></thead>
+    <tbody>
+      <tr><td>GAIC</td><td>68.2</td><td>—</td><td>—</td></tr>
+      <tr><td>次优 (Chao et al.)</td><td>70.0</td><td>64.8</td><td>0.872</td></tr>
+      <tr><td><strong>Cropper（训练-free）</strong></td><td><strong>88.9</strong></td><td><strong>84.3</strong></td><td><strong>0.904</strong></td></tr>
+    </tbody>
+  </table></div>
+  <ul class="clean">
+    <li><b>Subject-aware @ SACD</b>：IoU <b>0.769</b> / Disp 0.0372，优于专用有监督 SAC-Net（0.767）。</li>
+    <li><b>Aspect-ratio @ FCDB</b>：IoU <b>0.756</b> / Disp 0.053，优于 Mars、VPN、A2RL、GAIC。</li>
+    <li><b>零样本对比</b>：零样本 Gemini 1.5 Pro 仅 IoU 0.509 → Cropper 0.748（<b>+约 47%</b>）；GPT-4o 即使用链式思考仍会切掉主体。</li>
+    <li><b>迭代精修增益</b>：GAICD IoU 0.722 → <b>0.748</b>；FCDB 0.642 → <b>0.667</b>。</li>
+    <li><b>用户研究</b>（1000 票）：偏好 Cropper vs A2RL = <b>60.8% : 39.2%</b>；vs GAIC = 62.2% : 37.8%。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>速度受检索制约</b>：单次 Gemini-1.5-pro 推理约 <b>5.83 s</b>（flash 2.65 s）。</li>
+    <li><b>跨域 free-form 偏弱</b>：FCDB 跨域 IoU 0.667，仅「competitive」，未超 ASM/VEN。</li>
+    <li><b>依赖外部打分器与黑盒 VLM</b>：上限受 VILA/CLIP 与所用 VLM 能力制约；不同任务需手选打分器组合与超参。</li>
+    <li><b>迭代轮数为经验固定值</b>（L=2 或 10），无自适应收敛判据。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在迭代式裁剪路线上的意义</h2>
+  <div class="hl">
+    <p style="margin:0 0 10px">Cropper 把 A2-RL 开创的「<strong>一步到位难、迭代精修易</strong>」核心直觉从 RL 时代搬到 VLM 时代：</p>
+    <ul class="clean" style="margin:0">
+      <li>A2-RL 的「动作—奖励」循环 → Cropper 的「<b>VLM 生成候选 → 打分器反馈 → 据反馈再生成</b>」循环，二者都是反馈驱动的渐进收敛。</li>
+      <li>区别：Cropper 的「优化器」是<b>冻结的 VLM</b>，<b>零训练</b>，无需动作空间与奖励工程。</li>
+      <li>同一 GAICD 基准上把 A2-RL 的 Acc₁/₅ 从约 23.0 提到 <b>88.9</b>，量化了 RL 迭代 → VLM-ICL 迭代的代际飞跃。</li>
+      <li>A2-RL 仅 free-form 单任务；Cropper 用统一迭代框架覆盖三类任务，证明「迭代精修」思想在 VLM 载体上更通用。</li>
+    </ul>
+  </div>
+</section>
+
+<a class="back" href="iterative-survey.html">← 返回《迭代式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://arxiv.org/abs/2408.07790">arXiv 原文</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐表核对自 arXiv v2（CVPR camera-ready）。注意基座为 GPT-4o + Gemini 1.5 Pro（非旧称 GPT-4V/Gemini-pro-vision）；迭代次数 L 为经验固定值（free-form=2、subject=10）；跨域 free-form 为相对弱项。</div></footer>
+</body>
+</html>

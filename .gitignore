@@ -1,0 +1,15 @@
+# Copyrighted papers / scratch downloads — never commit
+*.pdf
+paper.txt
+ss.json
+*.tmp
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Claude / agent scratch
+.claude/

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>评估式图像裁剪 · 路径综述</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;--purple:#b794f6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);}
+  *{box-sizing:border-box}html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  header{padding:60px 24px 44px;text-align:center;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top,rgba(76,154,255,.18),transparent 62%)}
+  .badge{display:inline-block;font-size:.75rem;font-weight:600;padding:4px 12px;border-radius:999px;
+    background:var(--panel2);border:1px solid var(--line);color:var(--muted);margin-bottom:16px}
+  header h1{font-size:2.4rem;margin:0 0 12px;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  header p{color:var(--muted);max-width:700px;margin:0 auto;font-size:1.05rem}
+  nav{position:sticky;top:0;z-index:50;background:rgba(15,20,25,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;flex-wrap:wrap;padding:12px 24px}
+  nav a{color:var(--muted);font-size:.85rem;padding:6px 12px;border-radius:8px;transition:.2s}
+  nav a:hover{color:var(--txt);background:var(--panel2)}
+  section{padding:52px 0 8px}
+  h2{font-size:1.7rem;margin:0 0 10px;display:flex;align-items:center;gap:12px}
+  h2 .num{font-size:.95rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:34px;height:34px;display:grid;place-items:center;border-radius:10px;font-weight:600}
+  .lead{color:var(--muted);max-width:800px;margin:0 0 24px}
+  h3{font-size:1.15rem;color:#fff;margin:26px 0 10px}p{margin:0 0 14px}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:18px 22px;margin:18px 0}
+  .hl strong{color:var(--accent2)}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:8px 0 8px 26px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:4px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap;margin:24px 0 6px;justify-content:center}
+  .flow .stage{flex:1;min-width:160px;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;text-align:center}
+  .flow .stage .yr{font-size:.75rem;color:var(--accent);font-weight:700}
+  .flow .stage b{display:block;font-size:1.05rem;margin:4px 0}.flow .stage p{font-size:.78rem;color:var(--muted);margin:0}
+  .flow .arr{display:flex;align-items:center;color:var(--accent2);font-size:1.5rem;padding:0 8px}
+  .papers{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+  .pcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;transition:.2s;display:block;color:inherit}
+  .pcard:hover{border-color:var(--accent);transform:translateY(-3px);text-decoration:none}
+  .pcard .pn{font-size:.72rem;font-weight:600;color:var(--accent2);letter-spacing:.5px}
+  .pcard h4{margin:6px 0 2px;font-size:1.25rem;color:#fff}.pcard .ven{font-size:.78rem;color:var(--muted);margin-bottom:10px}
+  .pcard p{font-size:.85rem;color:var(--muted);margin:0}.pcard .go{display:inline-block;margin-top:12px;font-size:.82rem;color:var(--accent)}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:.86rem;min-width:680px}
+  th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong{color:var(--txt)}
+  .trend{display:grid;grid-template-columns:46px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .trend:last-child{border-bottom:none}.trend .ic{font-size:1.5rem;text-align:center}
+  .trend h4{margin:0 0 3px}.trend p{margin:0;color:var(--muted);font-size:.9rem}
+  footer{border-top:1px solid var(--line);margin-top:44px;padding:28px 24px 56px;color:var(--muted);font-size:.82rem}
+  footer a{color:var(--accent)}footer ol{padding-left:18px}
+  .disc{color:#5f6b78;font-style:italic;margin-top:16px;font-size:.78rem}
+  @media(max-width:760px){.papers{grid-template-columns:1fr}header h1{font-size:1.8rem}}
+</style>
+</head>
+<body>
+
+<header>
+  <span class="badge">智能裁剪 · 子方向深读综述</span>
+  <h1>评估式图像裁剪</h1>
+  <p>Evaluation-based Image Cropping —— 「枚举候选框 → 逐一打分 → 取最高分」这条主线：从成对排序（VFN），到可靠密集视图对 + 高效提议（VEN/VPN），再到网格锚框 + 密集标注基准的集大成者（GAIC）。</p>
+</header>
+
+<nav><div class="wrap">
+  <a href="#what">什么是评估式</a>
+  <a href="#path">演进路径</a>
+  <a href="#papers">三篇精读</a>
+  <a href="#compare">横向对比</a>
+  <a href="#essence">共同内核</a>
+  <a href="#trend">趋势与展望</a>
+  <a href="#conclude">结论</a>
+</div></nav>
+
+<div class="wrap">
+
+<section id="what">
+  <h2><span class="num">1</span>什么是评估式裁剪</h2>
+  <p class="lead">评估式是三大范式中研究最充分的一支。它把「裁剪」转化为「<b>对候选视图的美学排序</b>」问题：先用某种方式生成一批候选裁剪框，再训练一个打分器对每个候选评分，最后取分数最高者输出。</p>
+  <div class="hl">
+    <strong>核心公式：裁剪 = 候选生成 + 美学打分排序。</strong> 它的上限高、可解释（能给出 top-N 多个候选），但有两个天生难题：① <b>候选怎么来</b>（滑窗百万级太慢、检测 anchor 未必合适）；② <b>打分怎么训</b>（需要可靠的比较标注）。这条线的演进，正是围绕这两个问题不断改进。
+  </div>
+</section>
+
+<section id="path">
+  <h2><span class="num">2</span>演进路径：从「不可靠排序」到「可靠密集评测」</h2>
+  <div class="flow">
+    <div class="stage"><span class="yr">2017</span><b style="color:var(--accent)">VFN</b><p>成对排序<br>免标注弱监督</p></div>
+    <div class="arr">→</div>
+    <div class="stage"><span class="yr">2018</span><b style="color:var(--accent)">VEN / VPN</b><p>百万可靠视图对<br>蒸馏出实时提议网</p></div>
+    <div class="arr">→</div>
+    <div class="stage"><span class="yr">2019</span><b style="color:var(--accent2)">GAIC</b><p>网格锚框 + 密集标注<br>又快又准的基线</p></div>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:.85rem;margin-top:10px">数据从「3 万噪声对」→「100 万可靠对」→「每图密集 MOS」；候选从「滑窗百万」→「895 anchor」→「网格 ≤90」</p>
+</section>
+
+<section id="papers">
+  <h2><span class="num">3</span>三篇精读（点击进入单篇）</h2>
+  <div class="papers">
+    <a class="pcard" href="eval-vfn.html">
+      <span class="pn">① 开端 · ACM MM 2017</span>
+      <h4>VFN</h4>
+      <div class="ven">Chen et al. · UC Davis / 台大 / 清华</div>
+      <p>View Finding Network。用「专业原图优于其裁剪」的假设免标注构造约 29 万排序对，AlexNet + hinge 成对排序，滑窗打分选最优。</p>
+      <span class="go">阅读精读 →</span>
+    </a>
+    <a class="pcard" href="eval-ven.html">
+      <span class="pn">② 可靠化 · CVPR 2018</span>
+      <h4>VEN / VPN</h4>
+      <div class="ven">Wei et al. · Stony Brook / Adobe</div>
+      <p>Good View Hunting。两阶段众包构建百万级可靠视图对(CPC)训练 VEN；再蒸馏出基于 SSD/895框、75+ FPS 的提议网络 VPN。</p>
+      <span class="go">阅读精读 →</span>
+    </a>
+    <a class="pcard" href="eval-gaic.html">
+      <span class="pn">③ 集大成 · CVPR 2019 / TPAMI</span>
+      <h4>GAIC</h4>
+      <div class="ven">Zeng et al. · 港理工 / 大疆 / 阿里</div>
+      <p>网格锚框把候选压到 ≤90，RoI+RoD 双区打分，发布密集标注基准 GAICD。GAICv2 达 Acc1/5 62.5、200 FPS，长期最强基线。</p>
+      <span class="go">阅读精读 →</span>
+    </a>
+  </div>
+</section>
+
+<section id="compare">
+  <h2><span class="num">4</span>横向对比</h2>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>维度</th><th>VFN (2017)</th><th>VEN / VPN (2018)</th><th>GAIC (2019/v2)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>候选生成</strong></td><td>滑窗（尺度×网格）</td><td>VPN：895 个预定义 anchor</td><td><b>网格锚框 ≤90</b>（约 VPN 的 1/10）</td></tr>
+      <tr><td><strong>训练监督</strong></td><td>成对排序（原图&gt;裁剪）</td><td>百万级可靠视图对 + 蒸馏</td><td><b>密集 MOS 直接回归</b>（每裁剪 7 人评分）</td></tr>
+      <tr><td><strong>打分网络</strong></td><td>AlexNet + hinge ranking</td><td>VGG16(VEN) / SSD(VPN) + MPSE 蒸馏</td><td>轻量骨干 + <b>RoI+RoD</b> + Huber 回归</td></tr>
+      <tr><td><strong>数据集贡献</strong></td><td>自建 Flickr 训练对</td><td><b>CPC</b>（百万可靠对）</td><td><b>GAICD</b>（密集标注基准 + 新指标）</td></tr>
+      <tr><td><strong>代表精度</strong></td><td>FCDB IoU 0.6842；GAICD Acc1/5 27.0</td><td>FCDB IoU 0.7349(VEN)；GAICD Acc1/5 40.5</td><td><b>GAICD Acc1/5 62.5、SRCC 0.783</b></td></tr>
+      <tr><td><strong>速度</strong></td><td>~0.5 FPS</td><td>VEN 0.2 / VPN 75+ FPS</td><td>v1 125 / <b>v2 200 FPS</b></td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.82rem;color:var(--muted)">注：GAICD Acc 行的 VFN/VEN 数值来自 GAIC 论文的横向再评测；各论文原始基准/划分不完全一致，跨表数值仅供趋势参考。</p>
+</section>
+
+<section id="essence">
+  <h2><span class="num">5</span>共同内核与三处突破</h2>
+  <p class="lead">三篇跑的是同一个「生成候选 → 打分 → 选最优」框架，每一篇都在攻克前一篇暴露的瓶颈。</p>
+  <div class="hl">
+    <ul class="clean" style="margin:0">
+      <li><b>VFN 解决「标注从哪来」</b>：用「专业图 vs 其裁剪」免标注造排序对——但排序对不够可靠、成对建模偏弱。</li>
+      <li><b>VEN/VPN 解决「排序对不可靠 + 评估太慢」</b>：两阶段众包造百万可靠对，再用 teacher→student 蒸馏把慢评估器压成实时提议网——但候选仍是检测 anchor、多视图重叠、单 GT+IoU 评测不可靠。</li>
+      <li><b>GAIC 解决「候选不合适 + 评测不可靠」</b>：网格锚框定制候选、RoI+RoD 建模、密集 MOS 标注 + 新指标，把评估式做到又快又准、评测可信。</li>
+    </ul>
+  </div>
+</section>
+
+<section id="trend">
+  <h2><span class="num">6</span>趋势与展望</h2>
+  <div class="trend"><div class="ic">📊</div><div><h4>标注：从稀疏到密集、从噪声到可靠</h4>
+    <p>3 万噪声对（VFN）→ 100 万可靠对（CPC）→ 每图数十个密集 MOS（GAICD）。数据质量是评估式性能跃升的第一驱动力。</p></div></div>
+  <div class="trend"><div class="ic">🎯</div><div><h4>候选：从盲目枚举到定制压缩</h4>
+    <p>滑窗百万 → 检测 anchor 895 → 任务定制的网格锚框 ≤90，兼顾宽高比与内容保持，是速度精度双赢的关键。</p></div></div>
+  <div class="trend"><div class="ic">🧩</div><div><h4>建模：引入「丢弃区」等裁剪专属结构</h4>
+    <p>GAIC 的 RoI+RoD 揭示裁剪≠检测——必须建模被丢弃的内容。这类裁剪专属归纳偏置提升了打分可靠性。</p></div></div>
+  <div class="trend"><div class="ic">📏</div><div><h4>评测：从 IoU/BDE 到排序相关 + AccK/N</h4>
+    <p>单 GT + IoU 被证明误导研究方向；GAICD 的 SRCC/PCC/AccK/N/Acc^w 重塑了裁剪评测标准。</p></div></div>
+  <div class="trend"><div class="ic">⚡</div><div><h4>效率：评估式天生慢，靠蒸馏/轻量化破局</h4>
+    <p>VEN 0.2 FPS 不可用 → VPN 蒸馏 75+ FPS → GAICv2 轻量骨干 200 FPS，使评估式具备端侧实时部署可行性。</p></div></div>
+</section>
+
+<section id="conclude">
+  <h2><span class="num">7</span>结论</h2>
+  <div class="hl">
+    <p style="margin:0 0 10px"><strong>评估式是一条「数据与候选双轮驱动」的主线。</strong></p>
+    <ul class="clean" style="margin:0">
+      <li><b>VFN（2017）</b>开端：免标注成对排序，确立「打分排序」范式。</li>
+      <li><b>VEN/VPN（2018）</b>可靠化：百万可靠视图对 + 蒸馏出实时提议网络。</li>
+      <li><b>GAIC（2019/v2）</b>集大成：网格锚框 + RoI/RoD + 密集标注基准，又快又准、评测可信，长期最强基线。</li>
+      <li><b>不变的是框架</b>：候选 → 打分 → 选最优；变的是「候选怎么来、监督怎么造、评测怎么算」。它的高质量与多候选优势，至今仍是 VLM 方法（如 Cropper 检索 GAICD 示例）的基础。</li>
+    </ul>
+  </div>
+</section>
+
+</div>
+
+<footer><div class="wrap">
+  <h3 style="color:var(--txt)">单篇精读 &amp; 原文</h3>
+  <ol>
+    <li><a href="eval-vfn.html">VFN 精读</a> — <a href="https://arxiv.org/abs/1702.00503">arXiv:1702.00503</a>（ACM MM 2017）</li>
+    <li><a href="eval-ven.html">VEN/VPN 精读</a> — <a href="https://openaccess.thecvf.com/content_cvpr_2018/papers/Wei_Good_View_Hunting_CVPR_2018_paper.pdf">CVPR 2018</a></li>
+    <li><a href="eval-gaic.html">GAIC 精读</a> — <a href="https://arxiv.org/abs/1909.08989">arXiv:1909.08989</a>（CVPR 2019 / TPAMI）</li>
+  </ol>
+  <p style="margin-top:14px"><a href="index.html">← 返回《智能裁剪整体调研》</a> &nbsp;·&nbsp; 其他路线：<a href="iterative-survey.html">迭代式</a> · <a href="reg-survey.html">回归式</a></p>
+  <p class="disc">本综述综合三篇论文精读整理。跨论文定量数值基准/划分不完全一致，仅供趋势参考。已据原文更正：VEN 速度 0.2 FPS；GAIC 速度 v1=125 / v2=200 FPS；VFN 评测集为 FCDB+ICDB（非 FLMS）。</p>
+</div></footer>
+
+</body>
+</html>

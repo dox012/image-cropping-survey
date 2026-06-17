@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santella 2006 精读 · 传统显著性裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#ffb454;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;--blue:#4c9aff;
+    --grad:linear-gradient(135deg,#ffb454,#ff7eb6);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(255,180,84,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(255,180,84,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(255,180,84,.1),rgba(255,126,182,.05));
+    border:1px solid rgba(255,180,84,.28);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:12px 0;
+    font-family:ui-monospace,Menlo,monospace;font-size:.86rem;color:var(--txt);overflow-x:auto}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:10px 0 10px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">传统显著性裁剪 · 论文精读 ② · 注意力 + 构图能量优化</span>
+  <h1>Santella et al. 2006</h1>
+  <p class="sub">Gaze-Based Interaction for Semi-Automatic Photo Cropping（基于注视的半自动照片裁剪）</p>
+  <div class="meta-row">
+    <span class="chip">Santella, Agrawala, DeCarlo, Salesin, Cohen</span>
+    <span class="chip">Rutgers / UC Berkeley / Adobe / MSR</span>
+    <span class="chip">CHI 2006</span>
+    <span class="chip">DOI:10.1145/1124772.1124886</span>
+    <span class="chip">眼动 + 能量最小化</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>用真实眼动注视点的「经验显著性」取代计算显著性，并首次把「重要性度量 + 构图规则」统一形式化为一个可优化的能量函数。</strong> 直击「显著 ≠ 重要」难题：让用户看几秒图、暗中记录注视点，据此识别真正重要的内容，再在所有候选裁剪框上最小化能量，得到尊重兴趣又遵守构图的裁剪。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>裁剪是「做减法」的艺术</b>，但手工逐张/多比例裁剪非常耗时，很多人干脆不裁。</li>
+    <li><b>全自动裁剪的根本困难</b>：Suh 2003 等依赖低层显著性 + 人脸，但「<b>显著(prominent) ≠ 重要(important)</b>」——常错判主体、生成别扭裁剪（如把人头裁掉）。</li>
+    <li><b>核心思路</b>：用眼动注视点揭示观看者认为重要的内容，是一种<b>隐式注意力界面</b>——用户无需刻意用眼指点，只要看图。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（注意力 + 手工构图 + 能量最小化）</h2>
+  <ol class="steps">
+    <li><b>双尺度分割</b>：用 EDISON（Mean-shift）得精细 S_fine 与粗略 S_coarse 两套分割。</li>
+    <li><b>注视点 → 重要性</b>：对区域 R，按注视时长 t_k 高斯加权（距离急剧衰减、区域内取平均）算重要性 <code>m(R)</code>（σ≈1° 视角≈20px）。</li>
+    <li><b>提取完整物体</b>：借 lazy-snapping/图割，前 10% 为前景、后 50% 为背景，得到内容图 M；再用 75px 半球核膨胀为内容留出周边空间。</li>
+    <li><b>能量最小化</b>：在所有候选裁剪框上最小化目标函数，得最优框。</li>
+  </ol>
+  <h3>目标函数（四个构图项 + 加权）</h3>
+  <div class="formula">T_subj  = 1 − (框内内容/全图内容)      # 包含主体（额外加平方项防主体全裁掉）<br>T_whole = 边界穿过的内容图均值          # 不切穿主体<br>T_cut   = 边界穿越的显著区域边界密度    # 不切穿背景物体<br>T_size  = 裁剪面积/原图面积            # 最大化主体占比（填满画面）<br><br>最小化  T·w ,  w = [1, 1, 0.75, 0.3, 0.15]</div>
+  <p><b>三分法/居中放置规则也实现了</b>（T_placement，目标位置取 (1/3,1/3) 等四点或中心），但作者主观认为它<b>并未改善多数裁剪外观，故未纳入评估</b>。系统是<b>半自动</b>：需先采集注视点，之后可自动生成任意尺寸/长宽比裁剪。1280×960 图以 25px 粒度搜索约 30 秒。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>用户研究</h2>
+  <p>50 张图、8 名观看者（Tobii x50 眼动仪，每图记录 10 秒，指令为「找出重要主体内容」）。主实验为强制二选一偏好研究（8 名被试，每人 350 次试验），对比四种裁剪：</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>对比</th><th>偏好比例</th><th>显著性</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Gaze（本文） vs Salience（Suh 自动）</strong></td><td class="win">58.4%</td><td>p&lt;0.005</td></tr>
+      <tr><td>Gaze vs Original（原图）</td><td>56.07%</td><td>p&lt;0.05</td></tr>
+      <tr><td>Gaze flipped vs Salience flipped（翻转比例）</td><td class="win">59.37%</td><td>p&lt;0.005</td></tr>
+      <tr><td>Hand（手工） vs Gaze</td><td>67.5%（手工更受偏好）</td><td>p&lt;0.005</td></tr>
+    </tbody>
+  </table></div>
+  <p><b>总排序</b>（Kendall 配对分析）：<b>Hand &gt; Gaze &gt; Salience &gt; Original</b>。即 Gaze 裁剪显著优于纯显著性自动裁剪与原图，但仍逊于专业手工裁剪；长宽比大幅改变（flipped）时 Gaze 优势更明显，支持「准确内容表示更关键」的假设。Salience 常以戏剧性方式失败（裁掉人头被快速否决），Gaze 即便失败也更微妙。</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>需专用眼动设备、半自动</b>：必须有人先看图采集注视点，无法零交互工作。</li>
+    <li><b>依赖注视数据质量与任务指令</b>：含糊指令会让观看模式分散；设备精度有限需软分配处理。</li>
+    <li><b>依赖分割质量</b>：偶尔前景识别错误会致别扭裁剪。</li>
+    <li><b>构图能力有限</b>：三分法/居中项主观上未改善多数裁剪，未用于评估；质量仍逊于专业手工。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>历史意义</h2>
+  <div class="hl">
+    <p style="margin:0">本文是<strong>「注意力 + 构图规则」裁剪范式的代表作</strong>：首次把「重要性度量 + 构图约束」统一为一个<b>可优化的能量/目标函数</b>，在所有候选框上做能量最小化——这套「内容重要性图 + 加权构图项 + 全局搜索」框架成为后续大量自动/半自动裁剪、图像重定向、自适应布局工作的范式蓝本。它用真实眼动的「经验显著性」直接回应「显著≠重要」难题，并定量证明 gaze 裁剪优于纯显著性裁剪。其「把构图知识编码为能量项」的工程范式影响深远。</p>
+  </div>
+</section>
+
+<a class="back" href="trad-survey.html">← 返回《传统显著性裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://dl.acm.org/doi/10.1145/1124772.1124886">ACM DL 原文</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，公式、参数(σ≈20px、核 75px、w=[1,1,0.75,0.3,0.15])、偏好比例(58.4%/59.37%) 等均核对自论文全文（GRAIL 公开 PDF）。作者为五人，不含 Adam Finkelstein。</div></footer>
+</body>
+</html>

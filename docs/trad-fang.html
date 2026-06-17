@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fang 2014 精读 · 传统显著性裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#ffb454;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;--blue:#4c9aff;
+    --grad:linear-gradient(135deg,#ffb454,#ff7eb6);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(255,180,84,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(255,180,84,.15);color:var(--accent);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(255,180,84,.1),rgba(255,126,182,.05));
+    border:1px solid rgba(255,180,84,.28);border-left:3px solid var(--accent);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:12px 0;
+    font-family:ui-monospace,Menlo,monospace;font-size:.86rem;color:var(--txt);overflow-x:auto}
+  .three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .three .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .three h4{margin:0 0 6px;font-size:.92rem;color:#fff}.three p{font-size:.82rem;color:var(--muted);margin:0}
+  .three .c1{border-top:3px solid var(--accent)}.three .c2{border-top:3px solid var(--pink)}.three .c3{border-top:3px solid var(--accent2)}
+  .steps{counter-reset:s;padding:0;list-style:none;margin:14px 0}
+  .steps li{position:relative;padding:9px 0 9px 44px;border-bottom:1px solid var(--line);color:var(--muted)}
+  .steps li:last-child{border-bottom:none}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:7px;width:28px;height:28px;
+    background:var(--grad);color:#0f1419;font-weight:700;border-radius:8px;display:grid;place-items:center;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}.three{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">传统显著性裁剪 · 论文精读 ③ · 多线索手工构图集大成</span>
+  <h1>Fang et al. 2014</h1>
+  <p class="sub">Automatic Image Cropping using Visual Composition, Boundary Simplicity and Content Preservation Models</p>
+  <div class="meta-row">
+    <span class="chip">Fang, Lin, Měch, Shen</span>
+    <span class="chip">Dartmouth / Adobe Research</span>
+    <span class="chip">ACM MM 2014（短文 4 页）</span>
+    <span class="chip">DOI:10.1145/2647868.2654979</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>传统手工构图裁剪的集大成者：把裁剪质量拆解为三条互补线索。</strong> 不只看构图，还强调「重要内容保留」与「裁剪边界别切穿物体」。用显著性空间金字塔 + 判别式 SVR 学构图，用边界梯度衡量边界简洁性，用显著能量比做内容保持硬约束——是纯显著性时代与深度学习时代之间的过渡。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>规则法</b>（硬编码构图规则）不需训练，但难精确编码所有规则、难覆盖个人偏好。</li>
+    <li><b>学习法</b>（从数据学打分）避免手工设计，但受限于训练数据缺乏。</li>
+    <li><b>核心批评</b>：以往几乎只关注「构图与打分」，<b>忽视了内容保留与避免切穿物体</b>。作者经验性发现三条线索都重要，缺一即产生糟糕裁剪。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（显著性 + 三个手工模型）</h2>
+  <div class="three">
+    <div class="col c1">
+      <h4>① 视觉构图</h4>
+      <p>用 <b>SPSM</b>（显著性图的 3 层空间金字塔）编码显著区域布局；判别式 <b>SVR</b> 学打分。正样本=专业图，负样本=对其<b>随机裁剪</b>合成。</p>
+    </div>
+    <div class="col c2">
+      <h4>② 边界简洁性</h4>
+      <p>鼓励裁剪边穿过简单区域以避免切穿物体。先高斯平滑去高频纹理，用<b>四条边平均梯度（取反）的归一化排名</b>度量。</p>
+    </div>
+    <div class="col c3">
+      <h4>③ 内容保持</h4>
+      <p>防裁掉重要区域。<b>裁剪内显著能量 / 全图显著能量</b>。作为<b>硬约束</b>（τ=0.4，至少保 40% 显著能量），不进打分。</p>
+    </div>
+  </div>
+  <h3>评分组合（关键设计）</h3>
+  <p>最终分数<b>只线性组合「构图」与「边界」两项的归一化排名</b>，内容保持仅作 Step 4 的硬筛除阈值：</p>
+  <div class="formula">S_final(C) = w1·R_compos(C) + w2·R_boundary(C)     ,  (w1, w2) = (5, 1)</div>
+  <ol class="steps">
+    <li>提取显著性图与图像梯度。</li>
+    <li><b>网格密集采样</b>生成不同尺寸/常见比例的候选——共 <b>10,000 个</b>候选窗口。</li>
+    <li>三模型分别打分。</li>
+    <li>用内容保持阈值 <b>τ=0.4</b> 筛除过度裁剪的候选（硬下界约束）。</li>
+    <li>构图与边界分数<b>归一化排名</b>后按 (5,1) 线性组合。</li>
+    <li><b>NMS</b> 去冗余，输出多样化的 top-K 裁剪。整条流水线（不含显著性提取）每图约 <b>0.2 秒</b>。</li>
+  </ol>
+  <p><b>自建数据</b>：训练用 Photo.net 的 3000 张构图良好图；评测用自建 <b>Human Crop Dataset</b>（500 张构图欠佳图，AMT 上 10 位合格专家标注）。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验</h2>
+  <p>指标为 <b>Max Overlap</b>（候选与专家 GT 的最大 IoU，候选集 B≤5）。对比 Park et al.（生成式 GMM）、Yan et al.（需成对图的学习法）、Liu et al.（规则法，仅定性）。</p>
+  <div class="formula">MaxOverlap(B,G) = max_{i,j} |Bi∩Gj| / |Bi∪Gj|</div>
+  <ul class="clean">
+    <li><b>top-1 到 top-5 全面优于</b> Park 与 Yan；<b>仅 top-1 时相对 Yan et al. 提升近 10%</b>。</li>
+    <li><b>用户研究</b>：3 位专业摄影师评 top-3，本文方法在「选最佳」「整体质量」两项均显著最优。</li>
+    <li>与规则法 Liu 的视觉对比中，本文从数据学习、能自适应各准则权重，结果更悦目。</li>
+  </ul>
+  <p style="font-size:.84rem;color:var(--muted)">注：本文为 4 页短文，定量结果以折线图呈现，原文未列逐点数值表；唯一明确的精确提升数字是「top-1 相对 Yan 近 10%」。</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>完全依赖手工特征与显著性</b>：SPSM 建在显著性图上，上限受显著性检测制约；内容保持只用显著性（作者承认加人脸/人体检测可提升）。</li>
+    <li><b>构图建模表达力有限</b>：主要捕捉「显著区域空间布局」，缺语义理解（作者把语义列为未来工作）。</li>
+    <li><b>负样本由随机裁剪合成</b>，是弱标注假设，与真实坏裁剪有偏差。</li>
+    <li><b>内容保持仅硬阈值</b>（τ=0.4），较粗糙；组合权重 (5,1) 靠网格手选，非端到端学习。</li>
+    <li>评测集仅 500 张、当时未公开，缺乏大规模可复现基准。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>历史意义</h2>
+  <div class="hl">
+    <p style="margin:0">本文是<strong>深度学习前夜「显著性 + 手工构图建模」结合得最系统的代表作之一</strong>：首次明确把裁剪质量拆为构图 + 边界简洁性 + 内容保持三条互补线索（<b>后两条是其原创贡献</b>），指出「只追构图、忽视内容保留与切穿」是通病。方法上它是纯显著性裁剪与深度学习裁剪的<b>过渡</b>——「判别式打分 + 候选密集采样 + 排名组合 + NMS」的流水线，与后来 CNN 评估式裁剪（如 VFN/VEN）一脉相承；作者中的 Zhe Lin、Xiaohui Shen 也直接推动了后续深度裁剪研究。</p>
+  </div>
+</section>
+
+<a class="back" href="trad-survey.html">← 返回《传统显著性裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://dl.acm.org/doi/10.1145/2647868.2654979">ACM DL 原文</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，关键数字(3000/500 张、τ=0.4、(w1,w2)=(5,1)、10000 候选、0.2s、top-1 近 10%) 均核对自原文 PDF。本文为 4 页短文，部分细节原文即未给出，已据实说明。</div></footer>
+</body>
+</html>

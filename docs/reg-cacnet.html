@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CACNet 精读 · 回归式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#b794f6;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#b794f6,#4c9aff);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(94,227,161,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(94,227,161,.15);color:var(--accent2);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:12px 16px;margin:12px 0;
+    font-family:ui-monospace,Menlo,monospace;font-size:.88rem;color:var(--txt);overflow-x:auto}
+  .branch{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}
+  .branch .col{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+  .branch h4{margin:0 0 8px;font-size:.98rem}.branch .comp{border-top:3px solid var(--purple,#b794f6)}.branch .crop{border-top:3px solid var(--accent2)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}.branch{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">回归式裁剪 · 论文精读 ③ · 可解释构图 + 锚点回归</span>
+  <h1>CACNet</h1>
+  <p class="sub">Composing Photos Like a Photographer（网络名 = Composition-Aware Cropping Network）</p>
+  <div class="meta-row">
+    <span class="chip">Hong, Du, Xian, Lu, Cao, Zhong</span>
+    <span class="chip">华中科技大学 / 华为</span>
+    <span class="chip">CVPR 2021</span>
+    <span class="chip">锚点回归 + 构图分支</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<div class="warnbox" style="margin-top:22px">
+  <b>命名澄清：</b> 论文标题是 <b>《Composing Photos Like a Photographer》</b>，"CACNet" 是文中提出的网络名（Composition-Aware Cropping Network），社区常以 "CACNet (Hong et al. 2021)" 引用。未发现公开 arXiv 预印本，请引用 CVPR 2021 版。
+</div>
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>把「可解释的构图规则」显式建模进裁剪网络。</strong> 提出「裁剪即构图(cropping-by-composition)」新范式：用一个<b>构图分支</b>（CAM → KCM 关键构图图）显式识别图像遵循哪条构图规则、关键区域在哪；再用这些构图特征加权<b>裁剪分支</b>的锚点回归，一次前向直接回归出唯一裁剪框。又快（155 FPS）又泛化强。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>现有方法只「隐式」学构图</b>：VFN/VEN/VPN/GAIC 等遵循「裁剪即排序」，构图规则从未被显式建模，只假设能从大量打分候选中自动学到。</li>
+    <li><b>缺可解释性</b>：好裁剪应能说明「遵循哪条构图规则、由哪些元素决定」。</li>
+    <li><b>核心论点</b>：「显式建模构图规则有利于图像裁剪」——构图本质是视觉元素的常见排布（三分法、水平、对角…），是可学习的。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（回归式）</h2>
+  <p>结构 = 共享 VGG-16 主干 + 构图分支 + 裁剪分支。</p>
+  <div class="branch">
+    <div class="col comp">
+      <h4 style="color:#b794f6">构图分支（Composition）</h4>
+      <ul class="clean" style="margin:0">
+        <li>在 <b>KU-PCP</b> 上做 9 类构图分类（三分法/中心/水平/对称/对角/曲线/垂直/三角/重复图案）</li>
+        <li>用 <b>CAM 类激活图</b>提取各规则的判别区域 M_n</li>
+        <li>按置信度加权融合成 <b>KCM 关键构图图</b></li>
+      </ul>
+    </div>
+    <div class="col crop">
+      <h4 style="color:var(--accent2)">裁剪分支（Cropping）</h4>
+      <ul class="clean" style="margin:0">
+        <li>均匀布置<b>局部锚点</b>，回归每个锚点到真值框四边的偏移</li>
+        <li>用 <b>KCM 给锚点加权</b>（主导构图区的锚点影响更大）</li>
+        <li>所有带权锚点<b>集成</b>出唯一裁剪框</li>
+      </ul>
+    </div>
+  </div>
+  <h3>关键创新：CAM → KCM → 加权锚点</h3>
+  <div class="formula">CAM:  M_n = Σ_c w_{c,n}·F_c          （第 n 类构图规则的类激活图）<br>KCM:  KCM = Σ_n s_n·φ(M_n)          （按置信度 s_n 加权融合，φ 归一化到[0,1]）<br>权重: w(a) = KCM(p(a)) / Σ KCM(p(a))  （锚点 a 按其所在 KCM 值加权）<br>出框: b_k = Σ_a w(a)·(p(a)+o_k(a))    （带权锚点集成出第 k 条边界）</div>
+  <p>作者强调：CAM 本身非新技术，但「<b>用 CAM 挖掘关键构图规则并注入裁剪</b>」在图像裁剪中是首创。构图特征经「通道级相乘/权重分配」注入裁剪分支。</p>
+  <h3>为何是「回归式」</h3>
+  <p>一次前向<b>直接回归出唯一裁剪框</b>（one-stage regression），无需枚举/打分大量候选——这正是它 155 FPS 的根源，也决定了它<b>不在 GAICD 的 Acc/SRCC 排序体系下评测</b>。</p>
+  <p><b>损失</b>：裁剪损失用 smooth ℓ₁，构图损失用交叉熵，总损失 <code>L = 0.7·L_crop + 0.3·L_com</code>，两分支在各自数据集上同时优化、端到端训练。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>实验结果</h2>
+  <p>裁剪训练用 FCDB，构图训练用 KU-PCP；在 FCDB（同域）+ FLMS（跨域、未训练）上以 IoU/BDE 评测。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方法</th><th>FCDB IoU↑</th><th>FCDB BDE↓</th><th>FLMS IoU↑</th><th>FLMS BDE↓</th><th>FPS</th></tr></thead>
+    <tbody>
+      <tr><td>VEN</td><td>0.735</td><td>0.072</td><td>0.837</td><td>0.041</td><td>0.3</td></tr>
+      <tr><td>ASMNet</td><td>0.749</td><td>0.068</td><td>0.849</td><td>0.039</td><td>1.1</td></tr>
+      <tr><td>VPN</td><td>0.711</td><td>0.073</td><td>0.836</td><td>0.044</td><td>96.2</td></tr>
+      <tr><td>GAIC</td><td>0.674</td><td>0.081</td><td>0.834</td><td>0.041</td><td>129.8</td></tr>
+      <tr><td><strong>CACNet</strong></td><td>0.718</td><td>0.069</td><td class="win">0.854</td><td class="win">0.033</td><td class="win">155.0</td></tr>
+    </tbody>
+  </table></div>
+  <p style="font-size:.82rem;color:var(--muted)">注：上表数值与 FPS 均直接取自 CACNet 原论文 Table 1（同一硬件上复现/汇报）。其中 VEN(0.3)、GAIC(129.8) 的 FPS 是 CACNet 在自己设备上测得，与 VEN 原论文(0.2)、GAIC 原论文(125/200) 的自报值略有出入，属正常的跨论文硬件差异。</p>
+  <ul class="clean">
+    <li><b>FLMS（跨域未训练）</b>：CACNet IoU 0.854 / BDE 0.033，两项全表最佳，体现强泛化（归因于构图分支注入的专业构图知识）。</li>
+    <li><b>FCDB</b>：实时方法中最佳，但 IoU 不及非实时的 ASMNet（0.749，见局限）。</li>
+    <li><b>速度</b>：155 FPS，全表最快。<b>KU-PCP 构图分类 88.2%</b>（原论文，经第三方复现核实）。</li>
+  </ul>
+  <div class="warnbox"><b>勿混淆：</b> CACNet 原论文<b>不报告 GAICD 的 Acc-5/Acc-10/SRCC</b>（范式不同，回归单框无法套排序指标）。若见到「CACNet + Acc-5/SRCC」的行，必是第三方在排序协议下改造重评的二手数字，非原论文。</div>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>小尺寸裁剪框拟合差</b>（论文 Fig.6）：数据不平衡 + 无密集小候选，导致小框 IoU 明显下降——这也是它在训练集 FCDB 上反拿不到第一的原因。</li>
+    <li><b>偏全局构图、弱局部显著</b>：倾向保留主要内容、框不会太小。</li>
+    <li><b>输出多样性弱</b>（回归式通病）：一次只回归单一框，不像排序式能给 top-N。</li>
+    <li><b>依赖构图分类标注</b>：KCM 质量受 KU-PCP 9 类构图分类器上限制约。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在回归式路线上的地位</h2>
+  <div class="hl">
+    <ul class="clean" style="margin:0">
+      <li><b>回归式裁剪的标杆作</b>：被综述归入 coordinate/box regression 家族中的「<b>锚点回归</b>」代表。</li>
+      <li><b>首创「裁剪即构图」+ 把构图可解释性引入裁剪</b>：CAM→KCM 显式编码构图、再加权锚点，提供「可解释构图建模 + 锚点集成回归」的清晰模板。</li>
+      <li><b>被后续工作直接当模板沿用</b>：如 AAAI 2024 的 Subject-Aware Cropping、ProCrop、AesCrop、GenCrop 等均以 CACNet 为基线/设计参考。</li>
+      <li><b>效率与泛化的范例</b>：一次前向 155 FPS + FLMS 跨域最佳，是「回归式 vs 排序式」对比时的经典论据。</li>
+    </ul>
+  </div>
+</section>
+
+<a class="back" href="reg-survey.html">← 返回《回归式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://openaccess.thecvf.com/content/CVPR2021/papers/Hong_Composing_Photos_Like_a_Photographer_CVPR_2021_paper.pdf">CVPR 原文 PDF</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐项核对自 CVPR 2021 全文 Table 1；KU-PCP 88.2% 经第三方复现核实。标题为《Composing Photos Like a Photographer》，CACNet 是网络名；原论文不含 GAICD Acc/SRCC。</div></footer>
+</body>
+</html>

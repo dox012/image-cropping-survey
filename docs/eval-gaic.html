@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAIC 精读 · 评估式裁剪</title>
+<style>
+  :root{--bg:#0f1419;--panel:#161c24;--panel2:#1d2630;--line:#2a3542;
+    --txt:#e6edf3;--muted:#8b98a5;--accent:#4c9aff;--accent2:#5ee3a1;--warn:#ffb454;--pink:#ff7eb6;
+    --grad:linear-gradient(135deg,#4c9aff,#5ee3a1);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);line-height:1.75;font-size:15px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;}
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px}
+  a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+  .back{display:inline-block;margin:24px 0 0;color:var(--muted);font-size:.85rem}
+  header{padding:40px 24px 36px;border-bottom:1px solid var(--line);
+    background:radial-gradient(ellipse at top left,rgba(94,227,161,.16),transparent 60%)}
+  .badge{display:inline-block;font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:6px;
+    background:rgba(94,227,161,.15);color:var(--accent2);margin-bottom:14px}
+  header h1{font-size:2rem;margin:0 0 6px}header .sub{color:var(--muted);font-size:1.02rem;margin:0 0 16px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:.78rem;padding:4px 11px;border-radius:999px}
+  section{padding:34px 0 6px}
+  h2{font-size:1.45rem;margin:0 0 14px;display:flex;align-items:center;gap:11px}
+  h2 .n{font-size:.85rem;color:var(--accent);background:var(--panel2);border:1px solid var(--line);
+    width:30px;height:30px;display:grid;place-items:center;border-radius:9px;font-weight:600}
+  h3{font-size:1.08rem;color:#fff;margin:22px 0 8px}p{margin:0 0 13px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px 22px;margin:14px 0}
+  ul.clean{list-style:none;padding:0;margin:10px 0}
+  ul.clean li{padding:7px 0 7px 24px;position:relative;color:var(--muted);border-bottom:1px solid var(--line)}
+  ul.clean li:last-child{border-bottom:none}ul.clean li::before{content:"▸";position:absolute;left:2px;color:var(--accent)}
+  ul.clean li b,p b{color:var(--txt)}
+  .hl{background:linear-gradient(135deg,rgba(94,227,161,.09),rgba(76,154,255,.05));
+    border:1px solid rgba(94,227,161,.28);border-left:3px solid var(--accent2);border-radius:10px;padding:16px 20px;margin:16px 0}
+  .hl strong{color:var(--accent2)}
+  .warnbox{background:rgba(255,180,84,.08);border:1px solid rgba(255,180,84,.3);border-left:3px solid var(--warn);
+    border-radius:10px;padding:14px 18px;margin:16px 0;font-size:.9rem;color:var(--muted)}.warnbox b{color:var(--warn)}
+  table{border-collapse:collapse;width:100%;font-size:.85rem;margin:10px 0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+  th,td{padding:9px 13px;text-align:left;border-bottom:1px solid var(--line)}
+  th{background:var(--panel2);font-weight:600}td{color:var(--muted)}tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--panel)}td strong,.win{color:var(--accent2);font-weight:600}
+  code{background:var(--panel2);padding:2px 7px;border-radius:5px;font-size:.85em;color:var(--accent2)}
+  .funnel{display:flex;flex-direction:column;gap:8px;margin:14px 0}
+  .funnel .lv{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center}
+  .funnel .lv b{color:var(--txt)}.funnel .lv .v{color:var(--accent2);font-weight:600;font-family:ui-monospace,Menlo,monospace;font-size:.85rem}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:24px;color:var(--muted);font-size:.82rem}
+  @media(max-width:620px){header h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="badge">评估式裁剪 · 论文精读 ③ · 集大成者 / 最强基线</span>
+  <h1>GAIC</h1>
+  <p class="sub">Reliable and Efficient Image Cropping: A Grid Anchor based Approach（+ TPAMI 扩展版 GAICv2）</p>
+  <div class="meta-row">
+    <span class="chip">Zeng, Li, Cao, Zhang</span>
+    <span class="chip">香港理工 / 大疆 / 阿里达摩院</span>
+    <span class="chip">CVPR 2019 → TPAMI</span>
+    <span class="chip">arXiv:1904.04441 / 1909.08989</span>
+  </div>
+</div></header>
+
+<div class="wrap">
+
+<section>
+  <h2><span class="n">1</span>一句话概括</h2>
+  <div class="hl">
+    <strong>评估式裁剪的集大成者。</strong> 用<b>网格锚框</b>把候选数从百万级压到 ≤90（约为 VPN 的 1/10）；用同时建模保留区(RoI)与丢弃区(RoD)的轻量网络对候选打分；并发布首个<b>密集标注</b>基准 GAICD（1,236 图 / 106,860 个带 MOS 的裁剪）与可靠评测指标。又快又准，长期是最强基线。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">2</span>动机</h2>
+  <ul class="clean">
+    <li><b>数据与指标不可靠</b>：旧库每图仅标 1 个 GT，无法反映裁剪的非唯一性；IoU/BDE 会出现「差裁剪反而 IoU 更高」的反例，近期方法甚至不如「不裁剪/中心裁剪」两个基线。</li>
+    <li><b>候选搜索不可靠/低效</b>：暴力滑窗每图达百万级；VPN 复用检测器的 895 个 anchor 未必适合裁剪；VFN 的「原图优于裁剪」排序对不可靠。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">3</span>核心方法（评估式）</h2>
+  <h3>网格锚框：百万 → ≤90 个候选</h3>
+  <p>用三个约束逐级削减候选：</p>
+  <div class="funnel">
+    <div class="lv"><b>逐像素枚举</b><span class="v">H(H−1)W(W−1)/4 ≈ 百万级</span></div>
+    <div class="lv"><b>① 局部冗余：只在 M×N 网格格心定义锚点</b><span class="v">M(M−1)N(N−1)/4</span></div>
+    <div class="lv"><b>② 内容保持：锚点限制在角落 m×n 区，加面积约束</b><span class="v">m²n²</span></div>
+    <div class="lv"><b>③ 宽高比约束 0.5 ≤ W/H ≤ 2</b><span class="v">最终 M=N=12, m=n=4 → ≤90</span></div>
+  </div>
+  <h3>网络：同时建模 RoI 与 RoD</h3>
+  <p>裁剪区别于检测的关键——不仅看保留区(RoI)，还要看<b>丢弃区(RoD, region of discard)</b>：丢掉漂亮的晚霞会严重降质，只看 RoI 无法察觉。做法：对 RoI 用 <b>RoIAlign</b>、对置零后的丢弃区用 <b>RoDAlign</b>，二者拼接 → 两层 FC 回归 MOS 分数。用 1×1 卷积把骨干 512 通道降到 8，裁剪模块仅约 3.5 Mbit。</p>
+  <h3>GAICD 数据集</h3>
+  <ul class="clean">
+    <li>从 Flickr 精选 1,000 张「可明显改善构图」+ 236 张「构图良好」= <b>1,236 张源图</b>。</li>
+    <li>共 <b>106,860 个候选裁剪</b>（每图 ≤90），每个由 <b>7 名标注者</b>按 1–5 分评分取均值作 MOS。</li>
+    <li>约 10% 裁剪 MOS&gt;4（平均每图约 10 个好裁剪，是 N=10 指标的依据）。随机取 200 张测试、其余训练。</li>
+  </ul>
+  <p><b>学习方式</b>：不是排序学习，而是<b>直接回归 MOS 分数</b>（密集标注带来的更丰富监督），损失用 Huber loss。</p>
+  <h3>GAICv2（TPAMI 扩展）改进</h3>
+  <p>轻量骨干（MobileNetV2 / ShuffleNetV2）替换 VGG16/ResNet50 + 多尺度特征 + 大核 FC 显式建模空间布局 + 更强数据增广。更小（&lt;2.5M 参数）、更快、更准。</p>
+</section>
+
+<section>
+  <h2><span class="n">4</span>评测指标与结果</h2>
+  <p><b>指标</b>：SRCC/PCC（排序相关）、AccK/N（返回 top-K 落入 MOS 前 N 的比例）、秩加权 Acc^w；IoU/BDE 仅在旧库作参考。</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>方法</th><th>Acc1/5</th><th>Acc1/10</th><th>SRCC</th><th>速度(GPU)</th></tr></thead>
+    <tbody>
+      <tr><td>A2-RL</td><td>23.0</td><td>38.5</td><td>—</td><td>5</td></tr>
+      <tr><td>VFN</td><td>27.0</td><td>39.0</td><td>0.450</td><td>0.5</td></tr>
+      <tr><td>VPN</td><td>40.0</td><td>49.5</td><td>—</td><td>75</td></tr>
+      <tr><td>VEN</td><td>40.5</td><td>54.0</td><td>0.621</td><td>0.2</td></tr>
+      <tr><td>GAIC (会议版/VGG16)</td><td>53.5</td><td>71.5</td><td>0.735</td><td>125</td></tr>
+      <tr><td><strong>GAIC v2 (MobileNetV2)</strong></td><td><strong>62.5</strong></td><td><strong>78.5</strong></td><td><strong>0.783</strong></td><td class="win">200</td></tr>
+    </tbody>
+  </table></div>
+  <div class="warnbox"><b>速度更正：</b> 原文实际为 <b>会议版 = 125 FPS</b>、<b>GAICv2 MobileNetV2 = 200 FPS</b>（ShuffleNetV2 = 142 FPS），均在单张 GTX 1080Ti 上。常见转述的「129 / 212 FPS」<b>有误</b>，本页按原文 125 / 200 标注。</div>
+  <p style="font-size:.86rem;color:var(--muted)">A2-RL/VFN 仅与最简基线相当；VEN 靠可靠排序对超 VFN；VPN 略逊 VEN（受其监督）；GAIC 会议版已大幅超 VEN，GAICv2 再全面提升。</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>局限性</h2>
+  <ul class="clean">
+    <li><b>数据集规模仍有限</b>，相对海量照片偏小，期待更大规模可靠标注库。</li>
+    <li><b>秩加权精度 Acc^w 仍需提升</b>，需更具判别力的构图表示。</li>
+    <li>宽高比约束固定 0.5–2，极端比例需关闭约束；密集标注成本高，难快速扩展。</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">6</span>在评估式路线上的地位</h2>
+  <div class="hl">
+    <p style="margin:0 0 10px">GAIC 把评估式的两个核心问题一并系统化解决：</p>
+    <ul class="clean" style="margin:0">
+      <li><b>如何高效定义候选</b>——网格锚框，百万 → ≤90。</li>
+      <li><b>如何可靠评分</b>——密集 MOS 监督 + RoI/RoD 双区建模。</li>
+      <li><b>密集标注基准的奠基贡献</b>——GAICD + SRCC/PCC/AccK/N/Acc^w 重塑了裁剪评测标准，纠正 IoU/BDE 误导。</li>
+      <li><b>工程价值</b>——&lt;2.5M 参数、200 FPS，可在手机/无人机实时部署，长期作为后续所有方法（含回归式、CACNet）的强基线。</li>
+    </ul>
+  </div>
+</section>
+
+<a class="back" href="eval-survey.html">← 返回《评估式裁剪综述》</a> &nbsp;·&nbsp;
+<a class="back" href="https://arxiv.org/abs/1909.08989">arXiv (TPAMI 版)</a>
+
+</div>
+<footer><div class="wrap">本页为论文精读总结，数字逐表核对自 CVPR 2019 open-access 与 arXiv:1909.08989 全文。速度按原文：会议版 125 FPS、GAICv2 200 FPS（非 129/212）。</div></footer>
+</body>
+</html>
